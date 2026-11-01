@@ -49,6 +49,8 @@ Prefer an `experiment_tag` in the folder name (not bare `_HHMMSS`) so Drive stay
 **Latest Combined export:** `2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/`  
 (as_of 2026-10-02, still Astropay. v5 code has not been re-run.)
 
+Net ROAS overlay on that gross curve: `2026-10-02_rp_ls_net_roas_160446/`. It is not a new Combined export.
+
 Previous v4 export: `2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/`.
 
 Previous v3 pack: `2026-08-19_rp_ls_winsor_esc_ls_app_074309/` (later v3-mapping re-run: `…105632/`).  

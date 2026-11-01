@@ -4,7 +4,7 @@
 
 **Read after** main `playbook/HANDOFF.md`.  
 **Opened:** 2026-08-18 — LS App launched 2026-07-16; not enough native history for a normal Combined lock.  
-**Last updated:** 2026-10-07 — Combined current freeze is **v5** (LS App method unchanged; deposits now staging tables). App start 2026-08-05; App `min_cohort_dates = 1` (temporary). Provisional vs generic Combined.
+**Last updated:** 2026-10-21 — method unchanged inside v5. Live deposits are `real-marketing-512110.marketing_analytics.stg_*_casino_deposits_marketing`. The Colab to run is the v5 file under `experiments/rp_app_affiliate_to_aff/`, not the older bootstrap Colab. App start 2026-08-05; App `min_cohort_dates = 1`.
 
 ---
 
@@ -32,7 +32,8 @@ v3 export: runs/2026-08-19_rp_ls_winsor_esc_ls_app_074309/
 |--|--|
 | **Experiment home** | `experiments/ls_app_bootstrap/` |
 | **How to calculate (write-up)** | `experiments/ls_app_bootstrap/NOTES.md` |
-| **Colab to open** | `experiments/ls_app_bootstrap/Marketing_Goals_Combined_RP_LS_Colab_v2_winsor_esc_ls_app.ipynb` |
+| **Colab to run (v5)** | `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb` |
+| **Older bootstrap Colab** | `experiments/ls_app_bootstrap/Marketing_Goals_Combined_RP_LS_Colab_v2_winsor_esc_ls_app.ipynb` — history of the method, not the current freeze |
 | **Current Combined freeze** | `notebooks/versions/v5_2026-10_stg_deposits_marketing/` (LS App method unchanged; deposits from staging tables) |
 | **v3 archive** | `notebooks/versions/v3_2026-08_winsor_esc_ls_app/` (replaced 2026-08-19) |
 | **Python twin (do not run unprompted)** | `experiments/ls_app_bootstrap/build_winsor_esc_plus_ls_app.py` — lags the Colab floor |

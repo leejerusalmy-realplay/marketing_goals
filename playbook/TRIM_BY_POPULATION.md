@@ -28,7 +28,7 @@ Cohort_trim (delete top depositors) exists in code/labs only — not production.
 | Population | RealPrize | LoneStar | Effect difference |
 |------------|-----------|----------|-------------------|
 | **Web** | winsor **1%** | winsor **0%** | RP Web whales capped; LS Web full $ |
-| **App** | winsor **0%** | not in pipeline | RP has App curve; LS does not |
+| **App** | winsor **0%** | winsor **0%**, no escalation | RP App uncapped; LS App uncapped and the ladder is `[0]` |
 | **Affiliate** | winsor **1%** | winsor **1%** | **Same** (p99-style cap) |
 | **Blended** | winsor **0%** | winsor **0%** | **Same** (off) |
 

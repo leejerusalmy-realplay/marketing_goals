@@ -16,7 +16,7 @@ WITH users AS (
     DATE(MIN(cost_date)) AS cost_date,
     CASE
       WHEN channel_type = 'app_affiliate' THEN 'non_app'
-      WHEN affid = 1 OR marketing_population = 'APP' THEN 'app'
+      WHEN marketing_population = 'APP' THEN 'app'
       ELSE 'non_app'
     END AS scope,
     CASE
@@ -27,7 +27,7 @@ WITH users AS (
       WHEN marketing_population IN ('SEO', 'Shared Link', 'Organic') THEN 'organic'
       ELSE 'acquired'  -- Web, Affiliate, PPC
     END AS bucket
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date >= DATE_SUB(as_of, INTERVAL horizon + lookback - 1 DAY)
     AND affid != 4313
     AND id > 0
@@ -45,12 +45,12 @@ elig AS (
 
 deposits AS (
   SELECT
-    playerId AS user_id,
+    user_id,
     DATE(date) AS dep_date,
-    SUM(amount) / 100.0 AS amount
-  FROM `realprize.casino_astropay_dmn`
-  WHERE Status = 'APPROVED'
-    AND date >= DATE_SUB(as_of, INTERVAL horizon + lookback - 1 DAY)
+    SUM(deposit_amount) AS amount
+  FROM `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing`
+  WHERE deposit_status = 'APPROVED'
+    AND deposit_date >= DATE_SUB(as_of, INTERVAL horizon + lookback - 1 DAY)
     AND amount > 0
   GROUP BY 1, 2
 ),

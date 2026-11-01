@@ -9,7 +9,7 @@ WITH base AS (
     channel_type,
     marketing_population,
     DATE(MIN(cost_date)) AS cost_date
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 14 DAY)
     AND affid != 4313
     AND id > 0

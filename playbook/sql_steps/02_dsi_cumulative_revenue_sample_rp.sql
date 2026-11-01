@@ -19,7 +19,7 @@ WITH users AS (
       WHEN ANY_VALUE(marketing_population) IN ('Google PPC', 'Bing PPC', 'PPC') THEN 'PPC'
       ELSE 'Affiliate'
     END AS population
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 45 DAY)
     AND affid != 4313
     AND id > 0
@@ -29,12 +29,12 @@ WITH users AS (
 -- Daily deposit totals (approved), USD
 deposits AS (
   SELECT
-    playerId AS user_id,
-    DATE(date) AS deposit_date,
-    SUM(amount) / 100.0 AS amount
-  FROM `realprize.casino_astropay_dmn`
-  WHERE Status = 'APPROVED'
-    AND date >= DATE_SUB(CURRENT_DATE(), INTERVAL 45 DAY)
+    user_id,
+    deposit_date,
+    SUM(deposit_amount) AS amount
+  FROM `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing`
+  WHERE deposit_status = 'APPROVED'
+    AND deposit_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 45 DAY)
   GROUP BY 1, 2
 ),
 

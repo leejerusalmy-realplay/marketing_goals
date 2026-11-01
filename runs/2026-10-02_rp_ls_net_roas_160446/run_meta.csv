@@ -1,0 +1,15 @@
+field,value
+as_of,2026-10-02
+gross_run,marketing_goals/runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941
+gross_curve,raw_goal_ratio from combined_goals_detail.csv
+net_and_patch_gross,real-marketing-512110.marketing_analytics.fct_marketing_user_daily
+users,real-marketing-512110.marketing_analytics.realprize_cost_per_user and lonestar_cost_per_user
+lookback_days,35
+ls_app_floor,2026-08-05
+rp_organic_cap_horizon,120
+ls_app_organic_share,0
+blended_organic_share,0
+blended_users,"all loaded users, including App"
+cv_replayed,no
+winsor_replayed,no
+built_at_utc,2026-10-21 13:04:46

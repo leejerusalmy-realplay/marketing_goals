@@ -9,7 +9,7 @@ WITH users AS (
     DATE(MIN(cost_date)) AS cost_date,
     MIN(first_deposit_date) AS first_deposit_date_tbl,
     MIN(dateReg) AS date_reg
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)
     AND affid != 4313
     AND id > 0
@@ -18,12 +18,12 @@ WITH users AS (
 
 deposits AS (
   SELECT
-    playerId AS user_id,
-    DATE(date) AS deposit_date,
-    SUM(amount) / 100.0 AS amount
-  FROM `realprize.casino_astropay_dmn`
-  WHERE Status = 'APPROVED'
-    AND date >= DATE_SUB(CURRENT_DATE(), INTERVAL 120 DAY)
+    user_id,
+    deposit_date,
+    SUM(deposit_amount) AS amount
+  FROM `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing`
+  WHERE deposit_status = 'APPROVED'
+    AND deposit_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 120 DAY)
   GROUP BY 1, 2
 ),
 
@@ -49,7 +49,7 @@ FROM joined
 
 UNION ALL
 
--- B) Table fields vs cost_date (no astropay join)
+-- B) Table fields vs cost_date (no deposit join)
 SELECT
   'table_ftd_reg_vs_cost' AS check_name,
   COUNT(*) AS n_rows,

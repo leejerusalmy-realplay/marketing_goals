@@ -1,7 +1,7 @@
 -- Step 05 — Winsor trim at day 7 (user-level Excel check)
--- Teaching cohort: App, cost_date = 2026-06-25 (~136 depositors by day 7).
---   (Web cohorts are too thin for 1% to visibly bite; Combined uses winsor 1% on Web
---    and winsor 0% on App — here we only learn the MATH on App data.)
+-- Teaching cohort: App, cost_date = 2026-06-25.
+--   App here is the v5 label: marketing_population = APP and not app_affiliate.
+--   Combined uses winsor 1% on Web and winsor 0% on App — this file only teaches the cap math.
 --
 -- Rule (depositors only):
 --   cap = 99th percentile of raw_cum among users with raw_cum > 0
@@ -15,21 +15,22 @@ WITH users AS (
   SELECT
     id AS user_id,
     DATE(MIN(cost_date)) AS cost_date
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE DATE(cost_date) = DATE('2026-06-25')
-    AND affid = 1   -- App
+    AND marketing_population = 'APP'
+    AND IFNULL(channel_type, '') != 'app_affiliate'
     AND id > 0
   GROUP BY id
 ),
 
 deposits AS (
   SELECT
-    playerId AS user_id,
-    DATE(date) AS deposit_date,
-    SUM(amount) / 100.0 AS amount
-  FROM `realprize.casino_astropay_dmn`
-  WHERE Status = 'APPROVED'
-    AND date BETWEEN DATE('2026-06-25') AND DATE('2026-07-01')  -- dsi 0..6
+    user_id,
+    deposit_date,
+    SUM(deposit_amount) AS amount
+  FROM `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing`
+  WHERE deposit_status = 'APPROVED'
+    AND deposit_date BETWEEN DATE('2026-06-25') AND DATE('2026-07-01')  -- dsi 0..6
   GROUP BY 1, 2
 ),
 

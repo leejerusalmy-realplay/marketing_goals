@@ -4,7 +4,7 @@
 
 **Read after** main `playbook/HANDOFF.md`.  
 **Opened:** 2026-08-11 — CV knob / cleanup optimization (not re-learn the pipeline).  
-**Last updated:** 2026-08-13 — handoff to **next stage: `cv_oos_backtest`**.
+**Last updated:** 2026-10-21 — parked. Current v5 Colab flags both brands at **0.15**. `config/lonestar.yaml` still says 0.175; the Colab does not load it. Do not restart this workstream unless Lee asks.
 
 ---
 

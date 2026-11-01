@@ -1,9 +1,9 @@
 -- Step 01 — RealPrize: population + first cost_date (Excel check)
 -- What this proves: each user gets one population label and one cohort date
---   from analytics.realprize_cost_per_user, matching Combined v4 (2026-08-24).
+--   from `real-marketing-512110.marketing_analytics.realprize_cost_per_user`, matching Combined v5.
 -- Population from marketing_population (stg_channel_affid_mapping).
 -- Exceptions: SEO / Shared Link → Organic; affid 2290 → Organic.
--- v4: channel_type = app_affiliate → Affiliate (non_app / acquired).
+-- channel_type = app_affiliate → Affiliate (non_app / acquired). Remaining APP stays App.
 -- Cost note: narrow recent window only. Widen after you trust the mapping.
 
 -- Knobs (edit if needed)
@@ -16,7 +16,7 @@ WITH base AS (
     channel_type,
     marketing_population,
     DATE(MIN(cost_date)) AS cost_date
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 14 DAY)
     AND affid != 4313   -- TikTok WEB excluded
     AND id > 0

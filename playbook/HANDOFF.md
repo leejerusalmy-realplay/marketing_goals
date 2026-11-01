@@ -30,8 +30,12 @@ Read playbook/HANDOFF.md first (agent handoff).
 Pipeline is RP + LS: playbook/PIPELINE_FLOW.md + CONFIG_AND_KNOBS.md.
 Lee’s current Combined freeze is v5 (v4 mapping + staging deposit tables)
 (notebooks/versions/v5_2026-10_stg_deposits_marketing/), not generic Combined.
-Deposits: analytics.stg_realprize_casino_deposits_marketing and
-analytics.stg_lonestar_casino_deposits_marketing (USD, no /100).
+Deposits (live): real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing
+and stg_lonestar_casino_deposits_marketing (USD, no /100).
+Users: real-marketing-512110.marketing_analytics.realprize_cost_per_user
+and lonestar_cost_per_user.
+The Colab still sets project_id = oceanic-citadel-454608-d2 and analytics.*.
+That project is not the live marketing dataset. Do not query it for these tables.
 The 2026-10-02 export is still Astropay. Re-run before using v5 dollars.
 Don’t re-teach locked methodology. Don’t edit reference/.
 ```
@@ -122,17 +126,18 @@ Shared flow chart:
 
 - Cohort clock = **cost_date**; day **D** uses **dsi ≤ D−1**.
 - Patches = maturity + winsor end-day + **CV on cost_dates**; curve shape = **day-to-day** weighted steps inside each patch.
-- CV = **σ/μ** (weighted); stop ≤ **0.10**; flag **RP 0.15 / LS 0.175**; remove worst `|growth − unweighted mean|` first; max remove **15%**.
+- CV = **σ/μ** (weighted); stop ≤ **0.10**; flag **0.15 on both brands in this Colab** (`config/lonestar.yaml` still says 0.175 and is not loaded); remove worst `|growth − unweighted mean|` first; max remove **15%**.
 - Growth weight = **$ at patch start** (day-steps use prior-day $). Day-1 anchor = **pooled $ / pooled users**.
-- Production trim = **winsor only**. Does **not** drop users — caps $ with `min(cum, cap)`. Cap from day **e**, applied to s/e/day-steps. Cohort_trim = labs only.
-- Trim map: RP Web/Aff **1%**, RP App/Blended **0%**; LS Web/Blended **0%**, LS Aff **1%**.
-- **min_cohort_dates:** RP **1**, LS Web/Aff/Blended **20** → else skip patch. **Current v4 freeze:** LS App **1** (temporary).
-- Population from `cost_per_user.marketing_population` (WEB→Web, APP→App, PPC family→PPC, Organic→Organic, else Affiliate). Exceptions: SEO + Shared Link → Organic; RP `2290` → Organic. **v4:** RP `channel_type = app_affiliate` → Affiliate. TikTok WEB still excluded.
-- Organic: endpoint share for whole horizon; Web/Aff/App yes; Blended **organic = 0**. RP scope app/non_app; generic LS Combined **scope=all**. **Current v4 freeze:** LS users SQL has RP-style scope/bucket; LS App organic forced **off**. RP pin share at horizon **120**; LS no pin.
-- Goals: `raw = ARPU(d)/ARPU(H)`, `adjusted = raw × (1 − organic)` (Blended = raw). Columns locked: brand, population, goal_horizon, day, raw_goal_ratio, organic_share, adjusted_goal_ratio.
-- LS App (v4, same as v3): `marketing_population = APP` and `cost_date >= 2026-08-05` → App; earlier APP → Affiliate. Native through last measured day, then RP App day-growth. App organic off.
-- LS Web/Aff/Blended can **extrapolate curve tail** to 365 (`is_extrapolated`); RP does not. v4 LS App does **not** use LS tail fill.
-- Config: notebook `BRAND_CONFIGS` (+ YAML mirror, not runtime-loaded). `apply_brand_globals` per brand.
+- Production trim = **winsor only**, then an escalation ladder (`0, 0.005, 0.01, 0.02, 0.03, 0.05`) until CV ≤ 0.15 or the next step would cut more than **15%** of patch-end revenue. Users stay in N. Day-steps use the escalated `pct_used`. LS App ladder is `[0]`.
+- Trim floors: RP Web/Aff **1%**, RP App/Blended **0%**; LS Web/App/Blended **0%**, LS Aff **1%**.
+- **min_cohort_dates** counts `n_cohort_dates_total` (dates that entered the window, before CV drops). RP **1**. LS Web/Aff/Blended **20**. LS App **1**.
+- Population from `cost_per_user.marketing_population`. Exceptions: SEO + Shared Link → Organic; RP `2290` → Organic; RP `channel_type = app_affiliate` → Affiliate (`non_app` / `acquired`). LS App = APP and `cost_date >= 2026-08-05`. TikTok excluded (RP 4313; LS 4866, 7127). `id > 0`. No `sms_verified` filter.
+- Organic: endpoint share for the whole horizon. Web and Affiliate share `non_app`. RealPrize App uses `app`, pinned at 120. Blended and LS App organic = 0. Generic LS Combined (not this Colab) is `scope=all`.
+- Goals: `raw = ARPU(d)/ARPU(H)`, `adjusted = raw × (1 − organic)` except Blended and LS App, where adjusted = raw. Columns: brand, population, goal_horizon, day, raw_goal_ratio, organic_share, adjusted_goal_ratio.
+- LS App: native through the last measured day, then RP App day-growth. Do not use the LS geometric tail for App.
+- LS Web/Aff/Blended can extrapolate the curve tail to 365. RP does not.
+- Live tables: `real-marketing-512110.marketing_analytics`. The Colab still points at `oceanic-citadel-454608-d2` / `analytics.*`. Schema: `METHODOLOGY.md`.
+- PART 2 Blended relabels every `users_df` row, so LS App users sit in Blended even though export meta says `ls_blended_includes_app = False`. The App pass's Blended CV is dropped before export.
 
 ---
 
@@ -164,10 +169,19 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 
 ## Status / next steps (update when session ends)
 
+**As of 2026-10-21**
+
+- Playbook (pipeline, knobs, methodology, Excel SQL) aligned to the v5 Colab in `experiments/rp_app_affiliate_to_aff/`.
+- Live tables documented as `real-marketing-512110.marketing_analytics` (`europe-west3`). Deposit columns used: `user_id`, `deposit_date`, `deposit_amount`, `deposit_status = 'APPROVED'`. User columns used: `id`, `affid`, `channel_type`, `marketing_population`, `cost_date`.
+- Colab `project_id` is still `oceanic-citadel-454608-d2`. Do not treat that as the live source. Re-point the notebook only when Lee asks.
+- CV flag in the Colab is 0.15 for both brands. `config/lonestar.yaml` still says 0.175.
+- Export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still Astropay.
+
 **As of 2026-10-07**
 
 - **Current Combined freeze is v5:** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`
-  - Deposits: `analytics.stg_realprize_casino_deposits_marketing` and `analytics.stg_lonestar_casino_deposits_marketing`
+  - Deposits in code: `analytics.stg_*_casino_deposits_marketing` on project `oceanic-citadel-454608-d2`
+  - Live copies of those models (2026-10-21): `real-marketing-512110.marketing_analytics` — see the 2026-10-21 status above
   - Columns: `user_id`, `deposit_date`, `deposit_amount` (already USD), `deposit_status = 'APPROVED'`
   - User tables unchanged (`*_cost_per_user`)
   - Mapping unchanged from v4 (RP `app_affiliate` → Affiliate; LS App floor `2026-08-05`)
@@ -237,7 +251,7 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 
 **Sensible next (priority order)**
 
-1. Treat v5 code as the current Combined pack. The `…123941` export is still Astropay. Re-run Colab only when Lee asks, then that export becomes the v5 numbers.
+1. Treat v5 logic as the current Combined pack. Live tables are `real-marketing-512110.marketing_analytics`. The Colab still queries the old project. The `…123941` export is still Astropay. Re-point or re-run only when Lee asks.
 2. App organic stays off until a mature App cohort exists.
 3. Python twin `build_winsor_esc_plus_ls_app.py` still lags the Colab floor — do not run it for this freeze.
 4. July `first_day` winsor_esc improvement and CV OOS stay parked. Do not copy into generic `notebooks/` until Lee asks.

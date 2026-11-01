@@ -22,9 +22,9 @@
 | Brand / tables | RealPrize | LoneStar tables |
 | Population | Web | Web |
 | Winsor | **1%** | **0%** (numbers = “pre-winsor” style) |
-| CV flag | 0.15 | 0.175 |
-| min_cohort_dates | 1 | 20 |
-| Organic scope for Web goals | **non_app** | **all** |
+| CV flag | 0.15 | 0.15 in this Colab (`config/lonestar.yaml` still says 0.175) |
+| min_cohort_dates | 1 | 20 (App 1) |
+| Organic scope for Web goals | **non_app** | **non_app** in this Colab (generic Combined is `all`) |
 | Organic pin @ 120 | yes (if horizon long) | no |
 | Tail extrapolate | no | yes if curve short |
 | Exclude affid | 4313 | 4866, 7127 |
@@ -50,7 +50,7 @@
 
 ## 1. Who enters the data pull (filters)
 
-From `analytics.realprize_cost_per_user` + `analytics.stg_realprize_casino_deposits_marketing`:
+From `real-marketing-512110.marketing_analytics.realprize_cost_per_user` and `stg_realprize_casino_deposits_marketing` (`deposit_amount` already USD):
 
 | Filter | Rule | Why |
 |--------|------|-----|
@@ -330,7 +330,7 @@ CSV outputs
 - All other patches (7→14 … 270→365) with older cohort windows  
 - App / Affiliate / Blended curves (same machinery; different winsor %)  
 - Full 35-date CV math (same remove-and-average idea)  
-- LS differences (no App; Web winsor 0%; CV threshold 0.175)
+- LS differences in this Colab (Web winsor 0%; CV flag 0.15; App is a separate pass)
 
 ---
 

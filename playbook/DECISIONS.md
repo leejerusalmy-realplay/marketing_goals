@@ -4,6 +4,16 @@ Dated locks for this project. Newest first. Every lock notes which brand(s) it a
 
 *(Full pipeline Excel-lock still partial. Knobs mirror `config/realprize.yaml` + `config/lonestar.yaml` + notebook `BRAND_CONFIGS`.)*
 
+## 2026-10-21 — Playbook matches v5 logic; live tables are `marketing_analytics`
+
+- **Brands:** RP + LS.
+- **Decision:** Playbook prose and `sql_steps/` follow the v5 Colab in `experiments/rp_app_affiliate_to_aff/`. Queries use `real-marketing-512110.marketing_analytics` (`europe-west3`).
+- **Users:** `realprize_cost_per_user`, `lonestar_cost_per_user`. Columns read: `id`, `affid`, `channel_type`, `marketing_population`, `cost_date`. `id > 0`. No `sms_verified` filter.
+- **Deposits:** `stg_realprize_casino_deposits_marketing`, `stg_lonestar_casino_deposits_marketing`. Columns read: `user_id`, `deposit_date`, `SUM(deposit_amount)` (USD, no `/ 100`), `deposit_status = 'APPROVED'`.
+- **Colab lag:** `project_id` is still `oceanic-citadel-454608-d2` and table names are unqualified `analytics.*`. Do not query that project for these models. Do not re-point the notebook until Lee asks.
+- **CV flag in the Colab:** 0.15 for both brands. `config/lonestar.yaml` still says 0.175 and is not loaded.
+- **Not a re-run:** `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still Astropay.
+
 ## 2026-10-07 — Current Combined freeze is v5 (staging marketing deposits)
 
 - **Brands:** RP + LS.

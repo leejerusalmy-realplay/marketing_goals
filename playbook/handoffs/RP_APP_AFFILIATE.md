@@ -41,8 +41,9 @@ Matching export: runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/
 ## Rule
 
 - **RP:** `channel_type = app_affiliate` → Affiliate (`non_app` / `acquired`). Other `APP` stays App.
-- **LS:** v3 mapping. No carve-out.
-- Rest of Combined = v3 (`AS_OF_DATE` still **2026-08-19**).
+- **LS:** no carve-out. App is `APP` and `cost_date >= 2026-08-05`.
+- Rest of this Colab is the v5 engine (winsor escalation, CV flag 0.15, LS App `native_early_rp_tail`). `AS_OF_DATE` in the file is pinned **2026-10-02**.
+- Live tables: `real-marketing-512110.marketing_analytics`. The Colab still queries `oceanic-citadel-454608-d2` / `analytics.*`.
 
 ---
 
@@ -59,9 +60,9 @@ Matching export: runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/
 
 ## Do now
 
-1. v4 + `…112133` are the current Combined pack.
+1. Current pack is v5 (`experiments/rp_app_affiliate_to_aff/` and the v5 archive). `…112133` is the August compare export, not the latest code.
 2. Do not copy into generic Combined / YAML until Lee asks.
-3. Looker `realplay_goals_performance` now uses this v4 user mapping. Goals table upload is Lee’s.
+3. Looker `realplay_goals_performance` uses the v4 user mapping. Goals table upload is Lee’s.
 
 ## Do not
 

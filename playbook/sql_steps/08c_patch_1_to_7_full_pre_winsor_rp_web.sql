@@ -8,7 +8,7 @@ WITH user_min_cost AS (
   SELECT
     id AS user_id,
     MIN(DATE(cost_date)) AS cost_date
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date BETWEEN DATE '2026-06-14' AND DATE '2026-07-03'
     AND marketing_population = 'WEB'
     AND affid != 4313
@@ -24,12 +24,12 @@ cohort AS (
 
 deposits AS (
   SELECT
-    playerId AS user_id,
-    DATE(date) AS deposit_date,
-    SUM(amount) / 100.0 AS amount_usd
-  FROM `realprize.casino_astropay_dmn`
-  WHERE Status = 'APPROVED'
-    AND date BETWEEN DATE '2026-06-23' AND DATE '2026-06-29'
+    user_id,
+    deposit_date,
+    SUM(deposit_amount) AS amount_usd
+  FROM `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing`
+  WHERE deposit_status = 'APPROVED'
+    AND deposit_date BETWEEN DATE '2026-06-23' AND DATE '2026-06-29'
   GROUP BY 1, 2
 ),
 

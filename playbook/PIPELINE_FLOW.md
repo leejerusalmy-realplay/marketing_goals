@@ -24,7 +24,7 @@ brand → population → cum/DSI → ARPU per patch → winsor → growth → CV
 
 | Setting | Value | Notes |
 |---------|--------|------|
-| as_of_date | today − 2 days | Cohort maturity anchor |
+| as_of_date | today − 2 days | Cohort maturity anchor. This Colab pins `AS_OF_DATE` to **2026-10-02** |
 | Lookback | **35** cost_dates per patch | `LOOKBACK_COHORTS` |
 | Patches | (1,7) … (270,365) | Same list |
 | Goal horizons | 7 … **365** | Day-by-day goals, not monthly-only |
@@ -42,22 +42,27 @@ brand → population → cum/DSI → ARPU per patch → winsor → growth → CV
 
 | Setting | RealPrize | LoneStar |
 |---------|-----------|----------|
-| Cost table | `analytics.realprize_cost_per_user` | `analytics.lonestar_cost_per_user` |
-| Deposits | `analytics.stg_realprize_casino_deposits_marketing` | `analytics.stg_lonestar_casino_deposits_marketing` |
+| Cost table | `real-marketing-512110.marketing_analytics.realprize_cost_per_user` | `real-marketing-512110.marketing_analytics.lonestar_cost_per_user` |
+| Deposits | `real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing` | `real-marketing-512110.marketing_analytics.stg_lonestar_casino_deposits_marketing` |
 | Exclude affids | **4313** (TikTok) | **4866, 7127** |
-| Curve populations | Web, **App**, Affiliate + Blended | Generic Combined: Web, Affiliate + Blended. **Current v4 freeze:** also **App** (add-on) |
-| Web winsor | **1%** | **0%** (off) |
-| App winsor | **0%** | n/a in generic Combined; **0%** (locked) in v4 freeze |
-| Affiliate winsor | **1%** | **1%** |
-| Blended winsor | **0%** | **0%** |
-| CV flag line | **0.15** | **0.175** |
-| min_cohort_dates | **1** | **20** (v4 freeze: LS App **1**, others 20) |
+| Curve populations | Web, **App**, Affiliate, then Blended | Web, Affiliate, then Blended. **App** is a separate pass |
+| Web winsor floor | **1%** | **0%** (off) |
+| App winsor floor | **0%** | **0%**, and escalation is locked off |
+| Affiliate winsor floor | **1%** | **1%** |
+| Blended winsor floor | **0%** | **0%** |
+| CV flag (`cv_threshold`) | **0.15** | **0.15** in this Colab |
+| min_cohort_dates | **1** | Web / Affiliate / Blended **20**. App **1** (temporary) |
 | Organic share cap | pin at horizon **120** | **None** |
-| Tail extrapolate | **No** | **Yes** (~30 day-steps); v3 LS App uses RP App growth after last measured day |
-| Users SQL scope/bucket | **Yes** (app / non_app) | Generic Combined: **No** → organic `scope=all`. **v4 freeze:** yes (same idea as RP); LS App organic forced off |
+| Tail | **No** | Web / Affiliate / Blended: geometric mean of the last ~30 day-steps. App: RP App day-growth after the last measured day |
+| scope / bucket | **Yes** | **Yes** in this Colab. App organic forced **off** |
 
-**Current Combined freeze (v5, 2026-10-07):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`.  
-v4 mapping + deposits from `analytics.stg_*_casino_deposits_marketing` (`deposit_amount` already USD). Latest numbers export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still Astropay — re-run before using v5 dollars. v4 archive: `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/`. Generic `notebooks/` Combined still has no LS App. Full detail: `CONFIG_AND_KNOBS.md` + `playbook/handoffs/RP_APP_AFFILIATE.md`.
+**Current Combined freeze (v5):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`. Working Colab: `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.
+
+Live marketing models are in project `real-marketing-512110`, dataset `marketing_analytics` (`europe-west3`). The Colab still sets `project_id = 'oceanic-citadel-454608-d2'` and writes unqualified `analytics.<table>`. That project no longer has the staging deposit tables, and its `*_cost_per_user` objects are stubs. Excel SQL uses the live project. The Colab has not been re-pointed.
+
+`config/lonestar.yaml` still says `cv_threshold: 0.175`. The Colab does not load YAML. Both brands flag at **0.15**.
+
+Columns the pipeline reads, and the population CASE, are in `METHODOLOGY.md`. Deposit dollars are `SUM(deposit_amount)` where `deposit_status = 'APPROVED'`. Already USD. No `/ 100`. Export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still the Astropay run. v4 archive: `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/`. Generic `notebooks/` Combined still has no LS App.
 
 ---
 
@@ -85,15 +90,17 @@ Source column: `*_cost_per_user.marketing_population` (from `stg_channel_affid_m
 | Goals population | When | Own ARPU curve? | Goals? |
 |------------------|------|-----------------|--------|
 | **Web** | `WEB` | Yes | Yes |
-| **App** | `APP` except RP `channel_type = app_affiliate` (LS v4: only if `cost_date >= 2026-08-05`) | Yes | Yes (LS App organic off) |
+| **App** | RP: `APP` and not `channel_type = app_affiliate`. LS: `APP` and `cost_date >= 2026-08-05` | Yes | Yes. LS App organic forced to 0 after the splice |
 | **PPC** | `Google PPC`, `Bing PPC`, `PPC` | No | Blended + organic *acquired* |
 | **Organic** | `Organic`, plus **SEO**, **Shared Link**, and **RP `affid = 2290`** | No | Organic share *organic* + Blended |
 | **Affiliate** | `Affiliate` and everything else (Influencers, Test, Cost Adjustments, unmatched, pre-floor LS `APP`, **RP `app_affiliate`**) | Yes | Yes |
-| **Blended** | all mapped users in one curve | Yes | Yes, **no** organic haircut |
+| **Blended** | every row in `users_df`, relabeled Blended | Yes | Yes, **no** organic haircut |
 
-RP / v4 LS also assign `scope` (`app` if Goals App else `non_app`) and `bucket` (organic if Goals Organic, or App + `channel_type = app_organic`). RP `app_affiliate` is Affiliate / `non_app` / `acquired`.
+Both brands in this Colab assign `scope` and `bucket`. `scope` is `app` only for Goals App, else `non_app`. `bucket` is `organic` for Goals Organic, and for App when `channel_type = app_organic`; otherwise `acquired`. RP `app_affiliate` is Affiliate / `non_app` / `acquired`.
 
-**v4 freeze:** RP `app_affiliate` → Affiliate. Earlier LS `APP` (before 2026-08-05) → **Affiliate**. Generic Combined / v2 still have no LS App (`APP` → Affiliate).
+PART 2 copies **every** user row, including PPC, Organic, and LoneStar App. The export writes `ls_blended_includes_app = False`; the code does not drop those App users from the Blended pull. The App pass builds its own Blended curve, and that Blended CV is dropped before export so Blended is stored once.
+
+Earlier LS `APP` (before 2026-08-05) → **Affiliate**. Generic Combined / v2 still have no LS App (`APP` → Affiliate).
 
 ### Scope / bucket (organic later) — plain language
 
@@ -106,14 +113,14 @@ RP / v4 LS also assign `scope` (`app` if Goals App else `non_app`) and `bucket` 
 
 So Web goals and Affiliate goals on generic LS Combined share one organic-share series (`scope=all`).
 
-**Current v4 freeze** pulls RP-style `scope` / `bucket` on LS. Web/Aff use `non_app`. LS App organic is forced to 0.
+This Colab pulls `scope` / `bucket` on LS. Web and Affiliate use `non_app`. LS App goals overwrite organic share to 0 after `build_goals`.
 
 **RealPrize** pulls both columns in SQL:
 
 - `scope`: `app` (Goals App) vs `non_app` (`app_affiliate` is `non_app`)
 - `bucket`: organic vs acquired (App organic = Goals App **and** channel_type app_organic; also Goals Organic including SEO / Shared Link / RP 2290). RP `app_affiliate` is `acquired`.
 
-Your chart’s **app / non_app** split is the **RP design** and the **v4 LS App freeze**. Generic LS Combined still uses `scope=all`.
+The **app / non_app** split is what this Colab runs for both brands. Generic LS Combined still uses `scope=all`.
 
 Full map: `CONFIG_AND_KNOBS.md` § User structure.
 When App is live (RP-style):
@@ -133,9 +140,9 @@ When App is live (RP-style):
 ### Q&A locked in
 
 - PPC / Organic: **no own goal curves**.
-- Blended: everyone in one curve.
+- Blended: every loaded user in one curve, including PPC, Organic, and LS App.
 - Cohort clock: **cost_date**.
-- RP: full scope/bucket columns; generic LS: organic share uses `scope=all`. **v4 freeze:** LS has scope/bucket; App organic off. RP `app_affiliate` is Affiliate.
+- This Colab: both brands have scope/bucket. LS App organic is off. RP `app_affiliate` is Affiliate. Generic LS Combined still uses `scope=all`.
 
 ---
 
@@ -143,8 +150,8 @@ When App is live (RP-style):
 
 ### What happens
 
-1. Pull approved deposits. v5 source `deposit_amount` is already dollars (no `/ 100`).
-2. Join deposit `playerid` → user `id`.
+1. Pull approved deposits. `SUM(deposit_amount)` is already dollars (no `/ 100`). The notebook aliases `user_id` as `playerid` and `deposit_date` as `date`.
+2. Join that player id to user `id`.
 3. Compute  
    `dsi = deposit_date − cost_date` (calendar days).
 4. Keep only `dsi ≥ 0` (deposits on/after cost_date). Pre-cost deposits are out of ARPU.
@@ -232,7 +239,7 @@ You *could* estimate every single day without patches, but then every day would 
 | Population | RealPrize | LoneStar |
 |------------|-----------|----------|
 | **Web** | winsor **1%** | winsor **0%** (off) |
-| **App** | winsor **0%** | not in pipeline |
+| **App** | winsor **0%** | winsor **0%**, escalation off |
 | **Affiliate** | winsor **1%** | winsor **1%** |
 | **Blended** | winsor **0%** | winsor **0%** |
 
@@ -244,6 +251,14 @@ You *could* estimate every single day without patches, but then every day would 
 2. Cap = quantile at `(1 − pct)` → for 1%, ~**p99**.
 3. For every user, replace cum $ with `min(cum, cap)` when summing for ARPU (at s and at e **and** day-steps for that patch).
 4. **Users are not removed** from N_users.
+
+### Winsor escalation (this Colab)
+
+Ladder, only for winsor, from the population floor upward: `0`, `0.005`, `0.01`, `0.02`, `0.03`, `0.05`. Climb while `cv_after` is still above `cv_threshold` (**0.15**). Stop, and keep the previous percent, if the candidate would cut more than **15%** of uncapped patch-end revenue (`MAX_REVENUE_CUT_FRACTION`). If the floor itself cuts more than 15%, keep the floor.
+
+LoneStar App replaces the ladder with `[0.0]` for that population, so App never escalates.
+
+The wiring cell stores `pct_used` for each `(population, patch end)`. Day-steps and the day-1 anchor then apply that stored percent. The curve uses the escalated cap, not only the config floor.
 
 **Where in code (Combined helpers):**
 
@@ -327,9 +342,9 @@ where \(\mu_w\) and \(\sigma_w\) are the **weighted** mean and std of `growth_ra
 | Knob | RealPrize | LoneStar | Meaning |
 |------|-----------|----------|---------|
 | CV good enough (stop remove) | **0.10** | **0.10** | Same |
-| CV flag after cleanup | **0.15** | **0.175** | Warning only; patch still used |
+| CV flag after cleanup | **0.15** | **0.15** | Warning only; patch still used |
 | Max remove fraction | **0.15** | **0.15** | ~5 of 35 dates |
-| min_cohort_dates (after CV) | **1** | **20** | Skip patch if too few dates left |
+| min_cohort_dates | **1** | **20** (App **1**) | Skip the patch if `n_cohort_dates_total` is below this. That count is dates that **entered** the window, before CV drops any |
 
 Ranking: worst first by |growth − **unweighted** mean of growths|; then recompute weighted CV after each drop.
 
@@ -354,7 +369,7 @@ After stop (either CV ≤ 0.10 or max removes):
 | Final cv_after | RealPrize | LoneStar |
 |----------------|-----------|----------|
 | ≤ flag line | not flagged | not flagged |
-| > 0.15 (RP) / > 0.175 (LS) | **flagged** (still used) | **flagged** (still used) |
+| > **0.15** | **flagged** (still used) | **flagged** (still used) |
 | 0.10 < cv ≤ flag | not flagged (couldn’t fully clean) | same |
 
 If CV already ≤ 0.10 before any drop → remove nobody.
@@ -386,7 +401,7 @@ Plain-language flow (also in the Google Doc twin):
 3. If CV **> 0.10** → drop worst cost_dates one by one (max **~5** of 35).
 4. Stop at **≤ 0.10** or **hit the 5-date cap**.
 5. **Always keep the patch** and build curve/goals from remaining dates.
-6. Only then: if `cv_after` **> brand flag** (LS **0.175**, RP **0.15**) → `flagged=True` (warning only).
+6. Only then: if `cv_after` **> 0.15** → `flagged=True` (warning only). Both brands use 0.15 in this Colab.
 
 **Do not remove / skip the life patch** just because it is flagged.  
 High `cv_after` after max drops = still noisy after allowed cleanup, not “delete 14→30.”
@@ -592,12 +607,13 @@ It does **not** change the goal algebra — only whether the ARPU inputs were me
 
 If **day** and/or **goal_horizon** fall on True days, that goal ratio inherits that weaker late-life assumption.
 
-#### LS vs RP (predecessor Combined)
+#### This Colab
 
-| Brand | Tail fill in Combined |
-|-------|------------------------|
-| **LoneStar** | `extrapolate_curve_tail` present — filled days get `is_extrapolated = True`. |
-| **RealPrize** | Column often exists and is set **False** for stitched days; full tail-fill not the same production path as LS. Treat RP as “flag reserved / usually False unless we enable the same helper.” |
+| Population | Tail |
+|------------|------|
+| RealPrize, all | no tail fill |
+| LoneStar Web, Affiliate, Blended | `extrapolate_curve_tail` (table above) |
+| LoneStar App | native curve through the last **measured** day (extrapolated rows on that pass are ignored), then `ARPU(d) = ARPU(d−1) × (ARPU_RP_App(d) / ARPU_RP_App(d−1))`. Those spliced days are `is_extrapolated = True` |
 
 #### Q&A locked in
 
@@ -628,41 +644,31 @@ at a chosen **checkpoint** day. For goals, Combined keeps only rows where
 Example: horizon 30 → cum through day 30 (`dsi ≤ 29`) only.  
 That one share is reused for **every day** inside the 30-day goal (day 1 and day 7 get the same organic %).
 
-### Buckets
+For horizon H the cohort window is `as_of − (H + 34)` through `as_of − H` (35 dates). Same lookback as a patch.
 
-| Bucket | LS (today) | RP / future App-style |
-|--------|------------|------------------------|
-| organic | Goals Organic (`Organic` + SEO + Shared Link; RP also affid 2290) | + App with `channel_type = app_organic` |
-| acquired | everyone else in scope (Web, Aff, PPC, …) | same idea |
+### Buckets (this Colab)
 
-PPC counts as **acquired**. Organic population as **organic**.
+| Bucket | Who |
+|--------|-----|
+| organic | Goals Organic (Organic, SEO, Shared Link; RealPrize also affid 2290). App only when `channel_type = app_organic` |
+| acquired | everyone else in the scope, including PPC and RP `app_affiliate` |
 
-### Eligibility window
+The organic function keeps rows with `amount > 0` only. The ARPU curve does not apply that filter. Organic trim is winsor **0%**.
 
-Same idea as patches: for horizon H, only cohorts mature enough for day H, lookback 35.
+### Who receives which share
 
-### Trim on organic share (LS)
-
-winsor **0%** → no capping in the organic-share stage.
-
-### LS vs your chart labels
-
-| Your chart | LS Combined today | When App is live / RP |
-|------------|-------------------|------------------------|
-| Web → non_app | Web → **scope `all`** (same number as Aff) | Web → `non_app` |
-| Aff → non_app | Aff → **scope `all`** | Aff → `non_app` |
-| App → app | N/A | App → `app` |
-| Blended → 0 | Yes, forced 0 | Same |
-
-### RP-only quirk (not LS)
-
-RP pins horizons **> 120** to the organic share measured at 120 (App attribution change).  
-**LS has no such cap** in Combined.
+| Population | Share |
+|------------|--------|
+| Web, Affiliate | `non_app` endpoint. Same number for both |
+| RealPrize App | `app` endpoint. Horizons above 120 use the day-120 share |
+| LoneStar App | forced **0** after goals are built (`adjusted = raw`) |
+| Blended | forced **0** |
+| Generic LS Combined (not this Colab) | one `scope=all` share for Web and Affiliate |
 
 ### Excel check
 
-`playbook/sql_steps/06_organic_share_non_app_h30_rp.sql` is the RP-style check.  
-For LS, same math with LS tables / affid map and typically `scope = all`.
+`playbook/sql_steps/06_organic_share_non_app_h30_rp.sql` is the RealPrize non_app gross check on the live staging deposit table.  
+`10_organic_share_net_h60_rp_ls.sql` is a **net** side check (`fct_marketing_user_daily.net_deposit`). It is not the dollars the Colab uses.
 
 ---
 
@@ -670,10 +676,11 @@ For LS, same math with LS tables / affid map and typically `scope = all`.
 
 | Population | Apply organic haircut? | Which share |
 |------------|------------------------|-------------|
-| **Web** | Yes | LS today: `all`; chart/RP: `non_app` |
-| **Affiliate** | Yes | same as Web’s scope |
-| **App** | Yes when live | `app` |
-| **Blended** | **No** — organic forced to **0** | — |
+| **Web** | Yes | `non_app` |
+| **Affiliate** | Yes | `non_app` (same number as Web) |
+| **RealPrize App** | Yes | `app`, pinned at horizon 120 |
+| **LoneStar App** | **No** | forced 0 |
+| **Blended** | **No** | forced 0 |
 
 ---
 
@@ -774,9 +781,9 @@ adjusted goals (many horizons × every day)
 
 ## Chart corrections / clarifications
 
-1. **CV formula:** use **σ/μ ≤ 0.10** to stop; flag if **> 0.175** (LS). Not μ/σ.
+1. **CV formula:** use **σ/μ ≤ 0.10** to stop; flag if **> 0.15**. Not μ/σ.
 2. **Growth box:** patch growth feeds CV; **per-day** weighted steps feed the curve.
-3. **Organic “non_app” on LS today:** Combined uses **`scope=all`** until App/scope columns exist; your chart is the right *target design* for App launch / RP parity.
+3. **Organic scope:** this Colab uses `non_app` for Web and Affiliate, and `app` for RealPrize App. LoneStar App goals force organic share to 0. Generic Combined still uses `scope=all`.
 4. **Goals are not only monthly:** curve to 365; horizons include 7, 30, 60, …, 365; each horizon is day-by-day.
 5. **`is_extrapolated` / chart “Need extrapolation?”:** Yes = late life days on the ARPU curve were filled forward (geom. mean of last ~30 daily steps); those days = True. Goals still only divide ARPU points — see Box 11.
 

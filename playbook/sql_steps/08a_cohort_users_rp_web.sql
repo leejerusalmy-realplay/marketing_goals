@@ -10,7 +10,7 @@ WITH user_min_cost AS (
   SELECT
     id AS user_id,
     MIN(DATE(cost_date)) AS cost_date
-  FROM `analytics.realprize_cost_per_user`
+  FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
   WHERE cost_date BETWEEN DATE '2026-06-14' AND DATE '2026-07-03'
     AND marketing_population = 'WEB'  -- Web
     AND affid != 4313
