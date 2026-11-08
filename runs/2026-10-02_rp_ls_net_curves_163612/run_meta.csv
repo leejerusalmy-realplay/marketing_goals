@@ -1,0 +1,13 @@
+field,value
+as_of,2026-10-02
+gross_run,marketing_goals/runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941
+frozen_patch_and_organic,marketing_goals/runs/2026-10-02_rp_ls_net_roas_160446
+gross_curve,raw_goal_ratio from combined_goals_detail.csv
+curves,"natural, static, combined"
+clean_columns,"brand, population, goal_horizon, day, net_goal_ratio, is_extrapolated"
+excel_check,net_goal_before_organic = anchor_net_before_organic + raw_step * ratio_used
+ls_app_organic_share,0
+blended_organic_share,0
+cv_replayed,no
+winsor_replayed,no
+built_at_utc,2026-11-04 14:36:13

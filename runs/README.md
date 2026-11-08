@@ -2,6 +2,8 @@
 
 Dated output of a goals run. **Never overwrite** — each export creates a new folder.
 
+Month-to-month briefs and Excel audits live in `marketing_goals/comparisons/`, not here.
+
 ## CV experiment runs (as_of 2026-08-03) — short labels
 
 | Short label | Folder | What it is |
@@ -49,7 +51,7 @@ Prefer an `experiment_tag` in the folder name (not bare `_HHMMSS`) so Drive stay
 **Latest Combined export:** `2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/`  
 (as_of 2026-10-02, still Astropay. v5 code has not been re-run.)
 
-Net ROAS overlay on that gross curve: `2026-10-02_rp_ls_net_roas_160446/`. It is not a new Combined export.
+Net ROAS overlay on that gross curve: `2026-10-02_rp_ls_net_roas_160446/`. It is not a new Combined export. Three curves (natural, static, combined) from that overlay: `2026-10-02_rp_ls_net_curves_163612/`.
 
 Previous v4 export: `2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/`.
 
