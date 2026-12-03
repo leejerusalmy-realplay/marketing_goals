@@ -21,7 +21,7 @@ Status: coded in unified Combined notebooks; Excel-verify ongoing.
 - Blended goals: no organic haircut (`organic_share = 0`)
 - Deliverable columns: `brand`, `population`, `goal_horizon`, `day`, `raw_goal_ratio`, `organic_share`, `adjusted_goal_ratio`
 
-### Different by brand (this Colab, v5)
+### Different by brand (this Colab, v6)
 
 | Area | RealPrize | LoneStar |
 |------|-----------|----------|
@@ -32,12 +32,12 @@ Status: coded in unified Combined notebooks; Excel-verify ongoing.
 | Winsor floor Web / App / Aff / Blended | 1% / 0% / 1% / 0% | 0% / 0% (no escalation) / 1% / 0% |
 | CV flag | **0.15** | **0.15** (`config/lonestar.yaml` still says 0.175 and is not loaded) |
 | min_cohort_dates | **1** | Web / Affiliate / Blended **20**. App **1** |
-| Organic | `non_app` for Web and Affiliate; `app` for App; pin above horizon 120 | same scopes; App haircut forced off; no pin |
+| Organic | `non_app` for Web and Affiliate; `app` for App; pin above horizon 120 | same scopes; App haircut on, no pin |
 | Curve tail | off | Web / Affiliate / Blended: last ~30 steps. App: RP App day-growth after the last measured day |
 | App rule | `APP`, except `channel_type = app_affiliate` → Affiliate | `APP` and `cost_date >= 2026-08-05`. Earlier APP → Affiliate. No `app_affiliate` carve-out |
 
 Config lives in the Colab `BRAND_CONFIGS`. YAML files are mirrors and are not read at runtime.  
-**Current freeze:** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`. Working copy: `experiments/rp_app_affiliate_to_aff/`.
+**Current freeze:** `notebooks/versions/v6_2026-12_ls_app_organic/`. Working copy: `experiments/rp_app_affiliate_to_aff/`.
 
 ---
 

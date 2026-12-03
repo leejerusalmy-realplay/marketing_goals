@@ -9,8 +9,9 @@ Colab-friendly notebooks for producing goals.
 | **`Marketing_Goals_Combined_RP_LS_Colab.ipynb`** | **Use this in Google Colab** (auth + Drive + downloads) |
 | **`Marketing_Goals_Combined_RP_LS.ipynb`** | Cursor / local (service-account JSON) — same logic |
 
-**Current Combined freeze (Lee, 2026-10-07):** `versions/v5_2026-10_stg_deposits_marketing/`  
-(v4 mapping + staging deposit tables). Working Colab: `../experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.  
+**Current Combined freeze (Lee, 2026-12-03):** `versions/v6_2026-12_ls_app_organic/`  
+(v5 engine + LoneStar App organic haircut). Working Colab: `../experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.  
+The production calc to replace is `dags/marketing_goals_combined_calc.py`, and the copy is in that v6 folder.  
 Generic Combined at this folder root stays the no-App baseline. Other frozen versions: `versions/README.md`.
 
 **Agent collaboration** (see outputs, edit cells, git versions): `../playbook/NOTEBOOK_INTEGRATION.md`

@@ -23,8 +23,8 @@ How Cursor and Lee share one notebook loop (code → run → outputs → edits �
 
 | Role | File |
 |------|------|
-| **Current Combined freeze** | `notebooks/versions/v5_2026-10_stg_deposits_marketing/` |
-| Edit / run (v5 Colab) | `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb` |
+| **Current Combined freeze** | `notebooks/versions/v6_2026-12_ls_app_organic/` |
+| Edit / run (v6 Colab) | `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb` |
 | Generic Combined (no LS App) | `notebooks/Marketing_Goals_Combined_RP_LS_Colab.ipynb` / local twin |
 | Numbers | `runs/<as_of>_*` CSVs. Latest export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still Astropay. The Colab still queries `oceanic-citadel-454608-d2`; live tables are `real-marketing-512110.marketing_analytics` |
 

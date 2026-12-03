@@ -2,6 +2,13 @@
 
 Plain-English list of meaningful saves. Newest first.
 
+## 2026-12-03 — v6: LoneStar App keeps its organic haircut
+
+- Current Combined freeze is `notebooks/versions/v6_2026-12_ls_app_organic/`.
+- Removed the two lines that set LoneStar App `organic_share` to 0 and copied raw onto adjusted.
+- The file that replaces `dags/marketing_goals_combined_calc.py` is in that folder. CI pin moves to `667c529ce6e539d6c39bc8783d1620d99f203971a28f03ff84d81b09489beeb0`.
+- Not re-run. The dbt models in `models/marts/marketing_goals` do not need an edit. They copy the goal columns.
+
 ## 2026-07-30 — Time & cost discipline in methodology
 
 - Added rule: prefer cheap, step-sized queries for Excel checks; flag expensive jobs; treat heavy multi-variant Colab runs as occasional calibration.

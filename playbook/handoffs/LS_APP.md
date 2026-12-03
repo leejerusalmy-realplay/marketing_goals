@@ -4,7 +4,7 @@
 
 **Read after** main `playbook/HANDOFF.md`.  
 **Opened:** 2026-08-18 — LS App launched 2026-07-16; not enough native history for a normal Combined lock.  
-**Last updated:** 2026-10-21 — method unchanged inside v5. Live deposits are `real-marketing-512110.marketing_analytics.stg_*_casino_deposits_marketing`. The Colab to run is the v5 file under `experiments/rp_app_affiliate_to_aff/`, not the older bootstrap Colab. App start 2026-08-05; App `min_cohort_dates = 1`.
+**Last updated:** 2026-12-03 — v6 keeps the LoneStar App organic haircut. Method otherwise unchanged from v5. App start 2026-08-05; App `min_cohort_dates = 1`.
 
 ---
 
@@ -16,7 +16,7 @@ Read playbook/HANDOFF.md first, then playbook/handoffs/LS_APP.md
 and experiments/ls_app_bootstrap/NOTES.md.
 Don’t re-teach the full pipeline. Don’t edit reference/.
 Don’t copy into generic notebooks/ until Lee asks.
-Lee’s current Combined freeze is v5 (includes this LS App method; deposits from staging tables).
+Lee’s current Combined freeze is v6 (v5 deposits, LoneStar App organic haircut on).
 LS App method is unchanged from v3. Current pack:
 notebooks/versions/v5_2026-10_stg_deposits_marketing/
 Matching export: runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/
@@ -105,12 +105,13 @@ leftover `affid=1` inside App, D1 **$6.24**, as_of 2026-08-03.
 
 ---
 
-## Organic (parked)
+## Organic (on in v6)
 
-RP-style `scope` / `bucket` is in the LS users SQL (`app` vs `non_app`; `app_organic`).  
-**Do not apply App organic yet.** Too little mature App history.
+RP-style `scope` / `bucket` is in the LS users SQL (`app` vs `non_app`; `app_organic`).
 
-Leave `organic_share = 0` on LS App until Lee reopens this.
+v6 keeps that share on LoneStar App. `adjusted_goal_ratio = raw_goal_ratio * (1 - organic_share)`. No day-120 pin. v5 forced the share to 0.
+
+A horizon whose window ends before 2026-08-05 has no App share, so the adjusted goal is empty.
 
 ---
 
@@ -125,7 +126,7 @@ Old `affid=1` before launch used to sit in App. Detail + Excel SQL: `experiments
 ## Do now
 
 1. Current Combined pack is v4 + `…112133`. LS App method is unchanged. Do not re-run Combined unless Lee asks.
-2. App organic stays off.
+2. LoneStar App organic is on in v6. Do not zero it again.
 3. Do not copy into generic Combined / YAML until Lee asks.
 4. Do not run the Python twin for this freeze (floor / App gate still lag the Colab).
 

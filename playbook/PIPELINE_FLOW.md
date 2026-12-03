@@ -54,9 +54,9 @@ brand → population → cum/DSI → ARPU per patch → winsor → growth → CV
 | min_cohort_dates | **1** | Web / Affiliate / Blended **20**. App **1** (temporary) |
 | Organic share cap | pin at horizon **120** | **None** |
 | Tail | **No** | Web / Affiliate / Blended: geometric mean of the last ~30 day-steps. App: RP App day-growth after the last measured day |
-| scope / bucket | **Yes** | **Yes** in this Colab. App organic forced **off** |
+| scope / bucket | **Yes** | **Yes** in this Colab. App organic haircut **on** |
 
-**Current Combined freeze (v5):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`. Working Colab: `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.
+**Current Combined freeze (v6):** `notebooks/versions/v6_2026-12_ls_app_organic/`. Working Colab: `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.
 
 Live marketing models are in project `real-marketing-512110`, dataset `marketing_analytics` (`europe-west3`). The Colab still sets `project_id = 'oceanic-citadel-454608-d2'` and writes unqualified `analytics.<table>`. That project no longer has the staging deposit tables, and its `*_cost_per_user` objects are stubs. Excel SQL uses the live project. The Colab has not been re-pointed.
 

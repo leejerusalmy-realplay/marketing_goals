@@ -2,7 +2,7 @@
 
 # v5 — staging marketing deposits
 
-**Current Combined freeze** (2026-10-07). Same engine as v4. Only the deposit source changed.
+**Previous Combined freeze** (2026-10-07). Superseded by **v6** (`v6_2026-12_ls_app_organic/`) on 2026-12-03. Same engine as v4. Only the deposit source changed. LoneStar App organic is forced off in this freeze.
 
 | File | Purpose |
 |------|---------|

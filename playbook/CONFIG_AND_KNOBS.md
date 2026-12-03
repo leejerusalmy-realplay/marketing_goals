@@ -6,9 +6,10 @@
 
 | Notebook | Role |
 |----------|------|
-| `notebooks/versions/v5_2026-10_stg_deposits_marketing/` | **Current Combined freeze** (v4 mapping + staging deposit tables, 2026-10-07) |
+| `notebooks/versions/v6_2026-12_ls_app_organic/` | **Current Combined freeze** (v5 + LoneStar App organic haircut, 2026-12-03) |
+| `notebooks/versions/v5_2026-10_stg_deposits_marketing/` | Previous freeze (v4 mapping + staging deposit tables, 2026-10-07). LoneStar App organic forced off. |
 | `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/` | Previous freeze (v3 + RP `app_affiliate` → Affiliate, 2026-08-24). Deposits still Astropay. |
-| `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb` | Working Colab (same engine as the v5 freeze). Still points BigQuery at `oceanic-citadel-454608-d2` |
+| `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb` | Working Colab (same engine as the v6 freeze). A cell outside the copied block points the four tables at `real-marketing-512110.marketing_analytics` |
 | `notebooks/versions/v3_2026-08_winsor_esc_ls_app/` | Previous freeze (winsor_esc + LS App, 2026-08-19) |
 | `notebooks/Marketing_Goals_Combined_RP_LS_Colab.ipynb` | Generic Colab (no LS App) |
 | `notebooks/Marketing_Goals_Combined_RP_LS.ipynb` | Cursor / local twin of generic |
@@ -72,7 +73,7 @@ Pure **control panel** — no data pull. Defines:
 | Affiliate winsor floor | **1%** | **1%** |
 | Blended winsor floor | **0%** | **0%** |
 | Organic-share trim | winsor **0%** | winsor **0%** |
-| Organic share cap horizon | **120** | **None**. App haircut also forced to 0 |
+| Organic share cap horizon | **120** | **None**. App haircut uses the scope=`app` share |
 | `cv_threshold` | **0.15** | **0.15** (YAML still says 0.175; not loaded) |
 | `cv_good_enough` | **0.10** | **0.10** |
 | `max_remove_fraction` | **0.15** | **0.15** |

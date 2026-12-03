@@ -28,8 +28,8 @@ Goal of this file: a new agent can pick up **without** re-deriving the pipeline 
 Continue marketing goals in lee_project/marketing_goals/.
 Read playbook/HANDOFF.md first (agent handoff).
 Pipeline is RP + LS: playbook/PIPELINE_FLOW.md + CONFIG_AND_KNOBS.md.
-Lee’s current Combined freeze is v5 (v4 mapping + staging deposit tables)
-(notebooks/versions/v5_2026-10_stg_deposits_marketing/), not generic Combined.
+Lee’s current Combined freeze is v6 (v5 deposits + LoneStar App organic haircut)
+(notebooks/versions/v6_2026-12_ls_app_organic/), not generic Combined.
 Deposits (live): real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing
 and stg_lonestar_casino_deposits_marketing (USD, no /100).
 Users: real-marketing-512110.marketing_analytics.realprize_cost_per_user
@@ -114,7 +114,7 @@ Topic-specific agent work goes under `playbook/handoffs/` — not a second main 
 | **Dated locks** | `playbook/DECISIONS.md` |
 | **Excel SQL** | `playbook/sql_steps/` |
 | **Brand YAML** | `config/realprize.yaml`, `config/lonestar.yaml` |
-| **Run notebooks** | **Current freeze:** `notebooks/versions/v5_2026-10_stg_deposits_marketing/` (working copy in `experiments/rp_app_affiliate_to_aff/`). Generic `notebooks/Marketing_Goals_Combined_RP_LS*.ipynb` = no-App baseline |
+| **Run notebooks** | **Current freeze:** `notebooks/versions/v6_2026-12_ls_app_organic/` (working copy in `experiments/rp_app_affiliate_to_aff/`). The production calc to replace is `dags/marketing_goals_combined_calc.py`, copied in that v6 folder. Generic `notebooks/Marketing_Goals_Combined_RP_LS*.ipynb` = no-App baseline |
 | **Frozen predecessors** | `reference/Marketing_Goals_Combined_*.ipynb` |
 
 Shared flow chart:  
@@ -132,7 +132,7 @@ Shared flow chart:
 - Trim floors: RP Web/Aff **1%**, RP App/Blended **0%**; LS Web/App/Blended **0%**, LS Aff **1%**.
 - **min_cohort_dates** counts `n_cohort_dates_total` (dates that entered the window, before CV drops). RP **1**. LS Web/Aff/Blended **20**. LS App **1**.
 - Population from `cost_per_user.marketing_population`. Exceptions: SEO + Shared Link → Organic; RP `2290` → Organic; RP `channel_type = app_affiliate` → Affiliate (`non_app` / `acquired`). LS App = APP and `cost_date >= 2026-08-05`. TikTok excluded (RP 4313; LS 4866, 7127). `id > 0`. No `sms_verified` filter.
-- Organic: endpoint share for the whole horizon. Web and Affiliate share `non_app`. RealPrize App uses `app`, pinned at 120. Blended and LS App organic = 0. Generic LS Combined (not this Colab) is `scope=all`.
+- Organic: endpoint share for the whole horizon. Web and Affiliate share `non_app`. RealPrize App uses `app`, pinned at 120. LoneStar App uses `app`, with no pin. Blended organic = 0. Generic LS Combined (not this Colab) is `scope=all`.
 - Goals: `raw = ARPU(d)/ARPU(H)`, `adjusted = raw × (1 − organic)` except Blended and LS App, where adjusted = raw. Columns: brand, population, goal_horizon, day, raw_goal_ratio, organic_share, adjusted_goal_ratio.
 - LS App: native through the last measured day, then RP App day-growth. Do not use the LS geometric tail for App.
 - LS Web/Aff/Blended can extrapolate the curve tail to 365. RP does not.
@@ -155,7 +155,8 @@ Shared flow chart:
 
 ## Rebuild: unified Colab (RP + LS)
 
-- **Current freeze (Lee, 2026-10-07):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`
+- **Current freeze (Lee, 2026-12-03):** `notebooks/versions/v6_2026-12_ls_app_organic/`
+- **Previous freeze (2026-10-07):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`
 - **Previous freeze (2026-08-24):** `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/`
 - **Working Colab:** `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`
 - **Previous freeze (v3):** `notebooks/versions/v3_2026-08_winsor_esc_ls_app/`
@@ -168,6 +169,16 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 ---
 
 ## Status / next steps (update when session ends)
+
+**As of 2026-12-03**
+
+- **Current Combined freeze is v6:** `notebooks/versions/v6_2026-12_ls_app_organic/`
+  - LoneStar App keeps the scope=`app` organic haircut. The two zeroing lines are gone.
+  - `adjusted_goal_ratio = raw_goal_ratio * (1 - organic_share)`. No day-120 pin.
+  - Horizons whose window ends before 2026-08-05 have an empty adjusted goal. On as_of 2026-12-08 that is horizon 150 and longer.
+  - Production file to replace: `dags/marketing_goals_combined_calc.py`. The replacement is in the v6 folder. CI pin `667c529ce6e539d6c39bc8783d1620d99f203971a28f03ff84d81b09489beeb0`.
+  - Not copied into the dbt repo yet. Not re-run. `models/marts/marketing_goals` reads the columns and does not need an edit.
+  - Working copy: `experiments/rp_app_affiliate_to_aff/`
 
 **As of 2026-10-21**
 
@@ -251,8 +262,8 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 
 **Sensible next (priority order)**
 
-1. Treat v5 logic as the current Combined pack. Live tables are `real-marketing-512110.marketing_analytics`. The Colab still queries the old project. The `…123941` export is still Astropay. Re-point or re-run only when Lee asks.
-2. App organic stays off until a mature App cohort exists.
+1. v6 is the current Combined pack. Copy `notebooks/versions/v6_2026-12_ls_app_organic/marketing_goals_combined_calc.py` over `dags/marketing_goals_combined_calc.py` and set the CI pin to `667c529ce6e539d6c39bc8783d1620d99f203971a28f03ff84d81b09489beeb0` before the 10 Dec 2026 07:00 UTC run, if that run should carry the LoneStar App haircut.
+2. A horizon with no App cohort window keeps an empty adjusted goal. Horizon 150 and longer do that on as_of 2026-12-08.
 3. Python twin `build_winsor_esc_plus_ls_app.py` still lags the Colab floor — do not run it for this freeze.
 4. July `first_day` winsor_esc improvement and CV OOS stay parked. Do not copy into generic `notebooks/` until Lee asks.
 5. Paste Goals 120 LookML into the Looker project when Lee is ready (`connection` must match the live UA model).

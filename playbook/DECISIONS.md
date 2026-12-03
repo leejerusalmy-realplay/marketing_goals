@@ -4,6 +4,15 @@ Dated locks for this project. Newest first. Every lock notes which brand(s) it a
 
 *(Full pipeline Excel-lock still partial. Knobs mirror `config/realprize.yaml` + `config/lonestar.yaml` + notebook `BRAND_CONFIGS`.)*
 
+## 2026-12-03 — Current Combined freeze is v6 (LoneStar App organic haircut on)
+
+- **Brands:** LoneStar App only. Everything else unchanged.
+- **Decision:** Stop forcing LoneStar App `organic_share = 0` and `adjusted_goal_ratio = raw_goal_ratio`. `build_goals` already sets `adjusted_goal_ratio = raw_goal_ratio * (1 - organic_share)` from scope `app`. No day-120 pin.
+- **Share:** approved positive `deposit_amount` of `channel_type = app_organic`, divided by all APP users with `cost_date >= 2026-08-05`, at the horizon endpoint.
+- **Freeze:** `notebooks/versions/v6_2026-12_ls_app_organic/`. Working copy: `experiments/rp_app_affiliate_to_aff/`.
+- **Production file:** replace `dags/marketing_goals_combined_calc.py` with the copy in that folder. New CI pin `667c529ce6e539d6c39bc8783d1620d99f203971a28f03ff84d81b09489beeb0`.
+- **Not a re-run.** On as_of 2026-12-08, horizon 150 and longer end before 2026-08-05, so the adjusted goal is empty there. The dbt folder `models/marts/marketing_goals` copies the columns and does not change.
+
 ## 2026-10-21 — Playbook matches v5 logic; live tables are `marketing_analytics`
 
 - **Brands:** RP + LS.
