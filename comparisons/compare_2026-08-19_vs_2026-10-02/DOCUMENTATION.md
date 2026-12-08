@@ -236,7 +236,7 @@ Day 60: $60 → $70. Day 120: $89 → $117
 - Day 60 dollars rose about 17%. Day 120 dollars rose about 31%.
 - Day 120 rose more, so the share by day 60 fell, 66.8% → 59.6%.
 - App's later days borrow RealPrize App growth, and App is now a much larger share of this blend, so part of the day-60 dollars includes that method.
-- No patch moved by 10% or more. The decrease is the mix: App went from 6% to 40% of spend, led by the new TikTok scale. It is not a product day.
+- No patch moved by 10% or more. The decrease is the mix: App went from 6% to 40% of spend, led by App TikTok (`tiktokglobal_int`). Web TikTok affids 4866 and 7127 are already excluded. It is not a product day.
 
 ## What else moved
 

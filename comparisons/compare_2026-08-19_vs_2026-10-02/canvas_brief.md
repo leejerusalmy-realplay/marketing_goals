@@ -2,7 +2,7 @@
 
 # Goals update: 2026-08-19 vs 2026-10-02
 
-Table draft for the Slack canvas. Spend room is the extra column. The numbers are not approved yet, and the layout is not designed yet. Working notes, formulas, and the Excel check are in `DOCUMENTATION.md` and `audit.xlsx`. Not posted.
+Lee approved these tables in chat on 2026-11-08. They are canvas `F0CFYSCGV5X` in goals_comparison, titled "Goals, 19 Aug vs 2 Oct". Working notes, formulas, and the Excel check stay in `DOCUMENTATION.md` and `audit.xlsx`.
 
 ## Cohorts
 
