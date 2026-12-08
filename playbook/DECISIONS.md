@@ -4,6 +4,14 @@ Dated locks for this project. Newest first. Every lock notes which brand(s) it a
 
 *(Full pipeline Excel-lock still partial. Knobs mirror `config/realprize.yaml` + `config/lonestar.yaml` + notebook `BRAND_CONFIGS`.)*
 
+## 2026-12-06 — v6 source names are the live marketing_analytics tables
+
+- **Brands:** RealPrize and LoneStar.
+- **Decision:** `BRAND_CONFIGS` names the four source tables in full: `real-marketing-512110.marketing_analytics.realprize_cost_per_user`, `stg_realprize_casino_deposits_marketing`, `lonestar_cost_per_user`, `stg_lonestar_casino_deposits_marketing`. Lee asked for this on 2026-12-06 because the short `analytics.*` names were not the tables the job reads.
+- **Not dev.** `real-marketing-512110.dev_analytics` has the same four names. On 2026-12-06 its deposits were last modified 2026-11-15 and its cost tables 2026-12-01. `marketing_analytics` was modified 2026-12-06. The calc does not name `dev_analytics`.
+- **DAG:** `SOURCE_TABLES` in `marketing_goals_combined_monthly` already set these four full names at run time. `project_id` stays the billing project `oceanic-citadel-454608-d2`.
+- **Pin:** verbatim-block sha256 `815aba6583f0c79a33ed5a2e54a8f63c1c342151c48f299d6666d33192ef7067`.
+
 ## 2026-12-03 — Current Combined freeze is v6 (LoneStar App organic haircut on)
 
 - **Brands:** LoneStar App only. Everything else unchanged.

@@ -4,18 +4,37 @@ marketing_goals_combined_calc.py
 Logic module only (called by marketing_goals_combined_monthly.py; defines no workflow).
 
 SOURCE: Lee Jerusalmy's Colab "Marketing Goals Combined (RP + LS)",
-freeze of 2026-12-03 (v6). Same engine as 2026-10-07, except LoneStar App
-keeps the scope=app organic haircut. The two lines that set
-organic_share = 0 and adjusted_goal_ratio = raw_goal_ratio are gone.
-build_goals already set adjusted_goal_ratio = raw_goal_ratio * (1 - organic_share).
-No day-120 pin on LoneStar.
+freeze of 2026-12-03 (v6).
+
+What changed versus the file that ran through November 2026:
+LoneStar App no longer turns the organic haircut off. The only removed
+lines are app_goals['organic_share'] = 0.0 and
+app_goals['adjusted_goal_ratio'] = app_goals['raw_goal_ratio'].
+build_goals already wrote adjusted_goal_ratio = raw_goal_ratio * (1 - organic_share)
+from scope app: APP users with cost_date >= 2026-08-05, channel_type app_organic,
+positive approved deposit dollars, measured at the horizon endpoint.
+No day-120 pin on LoneStar. RealPrize stays pinned at 120.
+Web, Affiliate, and Blended are unchanged. Blended organic share stays 0.
+On as_of 2026-12-08, horizons 150 and longer have no App window yet, so
+organic_share and adjusted_goal_ratio are null there. The rows are still
+written and raw_goal_ratio is filled. That null is a validation warning,
+not a failed run. Horizon 120's window ends 2026-08-10, so its share uses
+only the days from 2026-08-05. Nothing else in the calculation changed.
+
+The four source tables in BRAND_CONFIGS are fully qualified. The monthly
+job reads these, not dev_analytics and not analytics.*:
+  real-marketing-512110.marketing_analytics.realprize_cost_per_user
+  real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing
+  real-marketing-512110.marketing_analytics.lonestar_cost_per_user
+  real-marketing-512110.marketing_analytics.stg_lonestar_casino_deposits_marketing
+project_id stays the billing project. The table ids above decide the read.
 
 Everything between the "VERBATIM FROM COLAB" markers is copied mechanically
 from the Colab export (lines 65-1688 and the RUN/PREVIEW cells 1693-1846),
 so the computation is identical. Removed: Colab auth, Drive mount, CSV
 files.download (the caller writes to BigQuery instead).
-Only change in the RUN cell: it is wrapped in run_combined(as_of_date) so
-the scheduler can pass the date instead of the pinned 2026-10-02.
+The RUN cell is wrapped in run_combined(as_of_date), same as the November
+file, so the scheduler passes the date instead of the pinned 2026-10-02.
 
 DO NOT edit the verbatim block by hand. To move to a new Colab version,
 regenerate this file from the new export.
@@ -57,8 +76,8 @@ RUN_BRANDS = ['realprize', 'lonestar']
 BRAND_CONFIGS = {
     'realprize': {
         'brand': 'realprize',
-        'cost_table': 'analytics.realprize_cost_per_user',
-        'deposits_table': 'analytics.stg_realprize_casino_deposits_marketing',
+        'cost_table': 'real-marketing-512110.marketing_analytics.realprize_cost_per_user',
+        'deposits_table': 'real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing',
         # TikTok excluded entirely
         'exclude_affids': [4313],
         'populations': ['Web', 'App', 'Affiliate'],
@@ -85,8 +104,8 @@ BRAND_CONFIGS = {
     },
     'lonestar': {
         'brand': 'lonestar',
-        'cost_table': 'analytics.lonestar_cost_per_user',
-        'deposits_table': 'analytics.stg_lonestar_casino_deposits_marketing',
+        'cost_table': 'real-marketing-512110.marketing_analytics.lonestar_cost_per_user',
+        'deposits_table': 'real-marketing-512110.marketing_analytics.stg_lonestar_casino_deposits_marketing',
         # TikTok + TikTok Canada
         'exclude_affids': [4866, 7127],
         'populations': ['Web', 'Affiliate'],  # App is an add-on in the RUN cell; not in Blended

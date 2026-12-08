@@ -34,8 +34,8 @@ Deposits (live): real-marketing-512110.marketing_analytics.stg_realprize_casino_
 and stg_lonestar_casino_deposits_marketing (USD, no /100).
 Users: real-marketing-512110.marketing_analytics.realprize_cost_per_user
 and lonestar_cost_per_user.
-The Colab still sets project_id = oceanic-citadel-454608-d2 and analytics.*.
-That project is not the live marketing dataset. Do not query it for these tables.
+The Colab names those four tables in full under real-marketing-512110.marketing_analytics.
+project_id stays oceanic-citadel-454608-d2 for billing. Do not read dev_analytics for these tables.
 The 2026-10-02 export is still Astropay. Re-run before using v5 dollars.
 Don’t re-teach locked methodology. Don’t edit reference/.
 ```
@@ -136,7 +136,7 @@ Shared flow chart:
 - Goals: `raw = ARPU(d)/ARPU(H)`, `adjusted = raw × (1 − organic)` except Blended and LS App, where adjusted = raw. Columns: brand, population, goal_horizon, day, raw_goal_ratio, organic_share, adjusted_goal_ratio.
 - LS App: native through the last measured day, then RP App day-growth. Do not use the LS geometric tail for App.
 - LS Web/Aff/Blended can extrapolate the curve tail to 365. RP does not.
-- Live tables: `real-marketing-512110.marketing_analytics`. The Colab still points at `oceanic-citadel-454608-d2` / `analytics.*`. Schema: `METHODOLOGY.md`.
+- Live tables: `real-marketing-512110.marketing_analytics`. The v6 Colab names those four tables in full. `project_id` stays the billing project. Schema: `METHODOLOGY.md`.
 - PART 2 Blended relabels every `users_df` row, so LS App users sit in Blended even though export meta says `ls_blended_includes_app = False`. The App pass's Blended CV is dropped before export.
 
 ---

@@ -20,5 +20,8 @@ credentials*
 experiments/cache/
 *.parquet
 
+# Frozen drill extracts stay on Drive. They are too large to commit.
+experiments/goals_arpu_curve_drill/freeze_*/
+
 # Google Sheets Drive stubs
 *.gsheet

@@ -25,11 +25,11 @@ A horizon whose 35-day window ends before 2026-08-05 has no App share, so `adjus
 
 The notebook has not been re-run. `AS_OF_DATE` in the file is still pinned to 2026-10-02. Production passes the date into `run_combined`.
 
-The four live table names are set in a notebook cell that sits outside the block production copies. The DAG sets those same four names at run time. Inside the copied block the config still says `analytics.*`.
+The four source names inside the copied block are fully qualified `real-marketing-512110.marketing_analytics` tables. The DAG sets those same four names at run time. `dev_analytics` has older copies of the same four tables. This calc does not name that dataset.
 
 CI pin for this calc, from `ci/check_marketing_goals_calc.py`:
 
-`667c529ce6e539d6c39bc8783d1620d99f203971a28f03ff84d81b09489beeb0`
+`815aba6583f0c79a33ed5a2e54a8f63c1c342151c48f299d6666d33192ef7067`
 
 The 2026-10-07 pin no longer matches. Update `PINNED_SHA256` when this file is copied into the dbt repo. Both verbatim blocks match this notebook.
 

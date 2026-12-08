@@ -58,7 +58,7 @@ brand → population → cum/DSI → ARPU per patch → winsor → growth → CV
 
 **Current Combined freeze (v6):** `notebooks/versions/v6_2026-12_ls_app_organic/`. Working Colab: `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`.
 
-Live marketing models are in project `real-marketing-512110`, dataset `marketing_analytics` (`europe-west3`). The Colab still sets `project_id = 'oceanic-citadel-454608-d2'` and writes unqualified `analytics.<table>`. That project no longer has the staging deposit tables, and its `*_cost_per_user` objects are stubs. Excel SQL uses the live project. The Colab has not been re-pointed.
+Live marketing models are in project `real-marketing-512110`, dataset `marketing_analytics` (`europe-west3`). The v6 Colab names the four source tables in full there. `project_id` stays `oceanic-citadel-454608-d2` for billing. `dev_analytics` is an older copy and is not read.
 
 `config/lonestar.yaml` still says `cv_threshold: 0.175`. The Colab does not load YAML. Both brands flag at **0.15**.
 

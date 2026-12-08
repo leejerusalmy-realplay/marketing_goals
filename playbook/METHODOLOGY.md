@@ -45,7 +45,7 @@ Config lives in the Colab `BRAND_CONFIGS`. YAML files are mirrors and are not re
 
 Project `real-marketing-512110`, dataset `marketing_analytics`, location `europe-west3`.
 
-The Colab still sets `project_id = 'oceanic-citadel-454608-d2'` and queries unqualified `analytics.<table>`. That is not where these models live. `oceanic-citadel-454608-d2.analytics.realprize_cost_per_user` and `lonestar_cost_per_user` are stubs. That project does not contain `stg_*_casino_deposits_marketing`. Playbook SQL uses the live project. The notebook has not been re-pointed.
+The v6 Colab names the four source tables in full under this project and dataset. `project_id` in the file stays `oceanic-citadel-454608-d2` and is only the billing project. `dev_analytics` holds older copies of the same four tables. This calc does not read them.
 
 ### Users (`*_cost_per_user`)
 
