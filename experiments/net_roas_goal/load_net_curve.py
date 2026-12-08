@@ -18,8 +18,9 @@ import pandas as pd
 from google.cloud import bigquery
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
-CREDS = ROOT / "oceanic-citadel-454608-d2-e116e15558ce.json"
+PROJECT_ROOT = HERE.parents[2]
+RUNS_ROOT = HERE.parents[1]
+CREDS = PROJECT_ROOT / "oceanic-citadel-454608-d2-e116e15558ce.json"
 PROJECT = "real-marketing-512110"
 DATASET = "marketing_analytics"
 TABLE = "goals_net_draft_curve"
@@ -77,7 +78,7 @@ def main() -> int:
 
     folder = Path(args.run_folder)
     if not folder.is_absolute():
-        folder = ROOT / folder
+        folder = RUNS_ROOT / folder
     if not folder.is_dir():
         raise SystemExit(f"no such run folder: {folder}")
 

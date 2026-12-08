@@ -1,4 +1,9 @@
--- Monthly net-goal curves. Not created yet.
+-- Monthly net-goal curves.
+-- Live table, from 2026-11-11: real-marketing-512110.analysts_sandbox.goals_net_draft_curve
+-- October (2026-10-02) and November (2026-11-08) are loaded.
+-- marketing_analytics.goals_net_draft_curve is a view over the sandbox table.
+-- Dashboard 666 reads that view. Do not drop it, and do not create the table
+-- again in marketing_analytics.
 -- One row per run_date x curve x brand x population x horizon x day.
 -- A later load of the same run_date is kept beside the earlier one.
 -- Looker keeps the later loaded_at.

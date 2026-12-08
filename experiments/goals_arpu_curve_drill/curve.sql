@@ -12,12 +12,13 @@
 -- A None bar must equal the growth table, ARPU(end) / ARPU(start).
 -- Do not reload 2026-08-19 or 2026-10-02. The user table has moved since those runs.
 -- Known miss: RealPrize Affiliate, 2026-08-19, days 1 and 7.
--- Curve 7.02 and 12.05 (growth 1.72). Drill 7.25 and 12.91 (growth 1.78), 16,042 players.
+-- Curve 7.02 and 12.05 (growth 1.72). An earlier drill read was 7.25 and 12.91.
+--
+-- Do not run this file. It reads every as_of_date in the CV summary from today's
+-- tables, so a load would move August and October. BI runs
+-- bi_load_new_as_of.sql, which inserts only a date that is not already loaded.
+-- The 2026-11-10 freeze of the three runs is in freeze_2026-11-10/.
 
-CREATE OR REPLACE TABLE `real-marketing-512110.marketing_analytics.mart_marketing_goal_arpu_drill`
-PARTITION BY as_of_date
-CLUSTER BY brand, population, drill
-AS
 WITH as_of_list AS (
   SELECT DISTINCT as_of_date
   FROM `real-marketing-512110.marketing_analytics.marketing_goals_combined_cv_summary`
@@ -461,7 +462,7 @@ stitched AS (
 ),
 
 run_stamp AS (
-  SELECT as_of_date, brand, run_tag
+  SELECT as_of_date, brand, loaded_at
   FROM `real-marketing-512110.marketing_analytics.marketing_goals_combined_cv_summary`
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY as_of_date, brand
@@ -471,8 +472,6 @@ run_stamp AS (
 
 SELECT
   s.as_of_date,
-  r.run_tag,
-  CURRENT_DATETIME() AS loaded_at,
   s.brand,
   s.population,
   s.drill,
@@ -483,7 +482,8 @@ SELECT
   s.growth_step,
   s.n_users,
   s.sum_cum,
-  FALSE AS is_extrapolated
+  FALSE AS is_extrapolated,
+  r.loaded_at AS cv_summary_loaded_at
 FROM stitched s
 JOIN run_stamp r
   ON r.as_of_date = s.as_of_date
