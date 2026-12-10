@@ -1,0 +1,5 @@
+pandas
+db-dtypes
+openpyxl
+google-cloud-bigquery
+google-auth
