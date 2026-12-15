@@ -1,0 +1,125 @@
+*Lee Jerusalmy*
+
+# Marketing Goals — handoff history
+
+Moved out of `../HANDOFF.md` on 2026-12-13 so the main handoff stays short. Verbatim. Read the main handoff first; anything here that it contradicts is superseded (for example, v6 replaced v4 and v5 as the current freeze).
+
+## Topic starter prompts (August 2026 — they still say the freeze is v4)
+
+**For LS App (as of 2026-08-19):**
+```
+Continue marketing goals — LS App bootstrap.
+Read playbook/HANDOFF.md first, then playbook/handoffs/LS_APP.md
+and experiments/ls_app_bootstrap/NOTES.md.
+Don’t re-teach the full pipeline. Don’t edit reference/.
+Don’t copy into generic notebooks/ until Lee asks.
+Lee’s current Combined freeze is v4 (includes LS App).
+LS App method is unchanged from v3. See playbook/handoffs/LS_APP.md.
+Matching v3 archive export: runs/2026-08-19_rp_ls_winsor_esc_ls_app_074309/
+Current pack: notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/
+Matching export: runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/
+```
+
+**For RP `app_affiliate` → Affiliate (as of 2026-08-24):**
+```
+Continue marketing goals — current Combined freeze is v4
+(RP app_affiliate → Affiliate; LS mapping unchanged).
+Read playbook/HANDOFF.md first, then playbook/handoffs/RP_APP_AFFILIATE.md
+and experiments/rp_app_affiliate_to_aff/NOTES.md.
+Don’t re-teach the full pipeline. Don’t edit reference/.
+Don’t edit notebooks/versions/ (archives). Don’t apply the carve-out to LoneStar.
+Don’t copy into generic notebooks/ until Lee asks.
+Matching export: runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/
+```
+
+**For CV optimization — next stage `cv_oos_backtest` (as of 2026-08-13):**
+```
+Continue marketing goals — CV optimization, next stage: cv_oos_backtest.
+Read playbook/HANDOFF.md first, then playbook/handoffs/CV_OPTIMIZATION.md
+and experiments/cv_optimization/EXPERIMENT_LOG.md (at a glance + §6).
+Don’t re-teach the full pipeline. Don’t edit reference/.
+Goal: finish walk-forward OOS — does high CV predict worse goal error?
+```
+
+
+## Status blocks, 2026-10-21 and earlier
+
+**As of 2026-10-21**
+
+- Playbook (pipeline, knobs, methodology, Excel SQL) aligned to the v5 Colab in `experiments/rp_app_affiliate_to_aff/`.
+- Live tables documented as `real-marketing-512110.marketing_analytics` (`europe-west3`). Deposit columns used: `user_id`, `deposit_date`, `deposit_amount`, `deposit_status = 'APPROVED'`. User columns used: `id`, `affid`, `channel_type`, `marketing_population`, `cost_date`.
+- Colab `project_id` is still `oceanic-citadel-454608-d2`. Do not treat that as the live source. Re-point the notebook only when Lee asks.
+- CV flag in the Colab is 0.15 for both brands. `config/lonestar.yaml` still says 0.175.
+- Export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still Astropay.
+
+**As of 2026-10-07**
+
+- **Current Combined freeze is v5:** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`
+  - Deposits in code: `analytics.stg_*_casino_deposits_marketing` on project `oceanic-citadel-454608-d2`
+  - Live copies of those models (2026-10-21): `real-marketing-512110.marketing_analytics` — see the 2026-10-21 status above
+  - Columns: `user_id`, `deposit_date`, `deposit_amount` (already USD), `deposit_status = 'APPROVED'`
+  - User tables unchanged (`*_cost_per_user`)
+  - Mapping unchanged from v4 (RP `app_affiliate` → Affiliate; LS App floor `2026-08-05`)
+  - Working copy: `experiments/rp_app_affiliate_to_aff/`
+  - `AS_OF_DATE` in that notebook is pinned **2026-10-02**
+  - Export `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_123941/` is still **Astropay**. Re-run Colab before treating goals as v5 dollars.
+  - v4 stays archived. Not copied into generic `notebooks/`.
+
+**As of 2026-08-24**
+
+- **Current Combined freeze is v4:** `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/`
+  - RP: `channel_type = app_affiliate` → Affiliate; remaining APP stays App
+  - LS mapping unchanged from v3
+  - Matching export: `runs/2026-08-19_rp_ls_rp_app_affiliate_to_aff_112133/`
+  - Compared to last v3-mapping run `…105632/`: RP App H120 adj 0.794→0.715; RP Aff/Web 0.398→0.466; Blended almost flat
+  - Working copy: `experiments/rp_app_affiliate_to_aff/`
+  - Topic: `playbook/handoffs/RP_APP_AFFILIATE.md`
+  - Not copied into generic `notebooks/` or YAML.
+  - **Looker** `realplay_goals_performance` now uses this v4 user mapping (Lee uploading the v4 goals table separately).
+
+**As of 2026-08-20**
+
+- **Population mapping (Lee lock):** Combined v2 + v3 (and `experiments/ls_app_bootstrap/` Colabs) use `marketing_population` on `*_cost_per_user`, not hardcoded Web/PPC/Organic affid lists. Exceptions: SEO + Shared Link → Organic; RP `2290` → Organic. TikTok WEB still excluded. Generic `notebooks/` Combined still has the old affid lists until Lee asks.
+- **Current Combined freeze** is still v3 code + export `…074309/` for the *run*. Re-run Colab before treating a new export as current — mapping change is in the notebooks, not yet a new `runs/` folder.
+
+- **Current Combined freeze:** `notebooks/versions/v3_2026-08_winsor_esc_ls_app/` **replaced** with the working LS App Colab (same code as `experiments/ls_app_bootstrap/Marketing_Goals_Combined_RP_LS_Colab_v2_winsor_esc_ls_app.ipynb`).
+  - Matching export: `runs/2026-08-19_rp_ls_winsor_esc_ls_app_074309/`
+  - App start **2026-08-05**; pre-floor `affid=1` → Affiliate; LS App `min_cohort_dates = 1`; Web/Aff/Blended stay 20
+  - `native_early_rp_tail`; App winsor 0%; App organic off; splice after day **14**
+  - CV export keeps App rows from the App pass only (LS Blended once)
+  - `AS_OF_DATE` pinned **2026-08-19**
+  - Provisional. Generic `notebooks/` stay no-App baseline. Not copied into YAML.
+- **Old mixed App pack (keep):** `runs/2026-08-03_rp_ls_winsor_esc_ls_app_110733/` — leftover `affid=1` inside App, no floor, as_of 2026-08-03. Do not treat as current.
+- **April freeze (done):** Combined as of 2026-04-10 vs Apr 10–14 actuals.
+  - Production: `runs/2026-04-10_rp_ls_goal120_realized_133457/`
+  - Capped winsor_esc: `runs/2026-04-10_rp_ls_goal120_realized_winsor_esc_073346/`
+  - Verdict: almost the same; only LS Web moved meaningfully (esc closer). Not a lock.
+  - Ignore `runs/2026-08-14_rp_ls_132733/` (accidental generic Combined RUN).
+- **July freeze (done):** same two engines, `AS_OF_DATE = 2026-07-10`, actuals through **2026-08-17**.
+  - Code: `experiments/goal120_realized_2026-07-10/`
+  - Production: `runs/2026-07-10_rp_ls_goal120_realized_064344/`
+  - Capped winsor_esc: `runs/2026-07-10_rp_ls_goal120_realized_winsor_esc_064344/`
+  - Day 120 is incomplete (max 39 life days), so **primary = shape so far** on a fixed cohort:
+    `first_day` = 10 Jul users only, score `ARPU(d)/ARPU(39)` vs frozen `ARPU_nominal(d)/ARPU_nominal(39)`.
+    `first_5_days` = 10–14 Jul users, same idea to day 35.
+    `overall_level` = dollars only; do **not** use for shape.
+  - Main comparison file: `compare_vs_production.csv` in the winsor folder.
+  - **Verdict:** no big overall winner. On the main slice (`first_day`) winsor_esc is a **small improvement**:
+    wins on LS Web, RP App, RP Web; ties on LS Aff, LS Blended, RP Aff, RP Blended; loses nowhere.
+    On `first_5_days` the picture is mixed: production wins LS Web + RP App, winsor wins RP Web, rest ties.
+    Bottom line: winsor helps a little in a few places, changes almost nothing elsewhere.
+- **How Lee should read the July files:**
+  - `compare_vs_production.csv` = engine vs engine; lower `shape_mae` wins.
+  - `error_summary.csv` = one-engine scorecard by brand/pop/slice.
+  - `compare_daily.csv` = full day-by-day path behind the plots.
+  - Plot names: `first_day` = 10 Jul arrivals only; `first_5_days` = arrivals on 10–14 Jul.
+- **Winsor notebook freeze (2026-08-18):**
+  - Archived capped `winsor_escalation` Colab notebook under
+    `notebooks/versions/v2_2026-08_winsor_escalation_combined/`.
+- **LS App detail:** `playbook/handoffs/LS_APP.md` + `experiments/ls_app_bootstrap/NOTES.md`
+  - Method compare: `runs/2026-08-17_ls_app_bootstrap_114318/`
+  - Known: patch 7→14 is one App cost_date (5 Aug, 1,004 users). PART 2 Blended still copies all `users_df` (some App in Blended).
+- Pipeline learning solid. CV workstream parked — `playbook/handoffs/CV_OPTIMIZATION.md`.
+- English only in `marketing_goals/` files.
+
+- **LookML Goals 120 dashboard (draft, 2026-08-20):** `lee_project/marketing_context/dashboards/marketing_goals_120/`. One explore, horizon 120, `cost_date` filter. Not deployed to Looker yet.
