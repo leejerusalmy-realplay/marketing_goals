@@ -8,8 +8,8 @@ Overlay on the gross goals from `runs/2026-10-02_rp_ls_rp_app_affiliate_to_aff_1
 
 1. Patch 1→7: one ratio, cumulative net / cumulative gross, on the 35 cost dates mature for day 7. Each day in the patch is `raw_goal_ratio × that ratio`.
 2. Later patch, from day S to day E: only the new money on the 35 cost dates mature for day E. Ratio = (net at E − net at S) / (gross at E − gross at S). The day is the net goal already stored at day S, plus `(raw(day) − raw(S)) × ratio`.
-3. One haircut at the end: `× (1 − organic share on net)`. Web and Affiliate use `non_app`. RealPrize App uses `app`. Blended is 0. LoneStar App is 0.
-4. RealPrize horizons above 120 reuse the day-120 net share, same pin as the gross goals. LoneStar is not pinned.
+3. One haircut at the end: `× (1 − organic share on net)`. Web and Affiliate use `non_app`. RealPrize App uses `app`. Blended is 0. LoneStar App uses `app` from the 2026-12-08 v7 rerun on (it was 0 before).
+4. RealPrize horizons above 120 reuse the day-120 net share, same pin as the gross goals. LoneStar App horizons above 60 reuse the day-60 net share (`LS_APP_ORGANIC_CAP`, gross v7). LoneStar Web and Affiliate are not pinned.
 
 The base is `raw_goal_ratio`. The gross organic haircut is not applied again.
 
@@ -26,7 +26,7 @@ LoneStar App is measured through day 30 (`is_extrapolated` false). From day 31 t
 - as_of = 2026-10-02. Lookback = 35. Each patch and each horizon has its own window: `cohort_end = as_of − end`, `cohort_start = as_of − (end + 34)`.
 - Life day D is `dsi` 0 through D−1.
 - Gross side of a ratio: `deposit_amount > 0` on the fact. Net side: `net_deposit`, negatives kept.
-- Users follow the v5 map, including RealPrize `channel_type = app_affiliate` → Affiliate. TikTok affids dropped. One row per user, earliest `cost_date`.
+- Users follow the v5 map, including RealPrize `channel_type = app_affiliate` → Affiliate. TikTok affids dropped. From v7 (2026-12-08 rerun), Florida Facebook and Snapchat rows are dropped too, same filter as the gross calc. One row per user, earliest `cost_date`. Queries are billed to `real-marketing-512110`.
 - Blended is every loaded user, including App. That is the user set in notebook PART 2.
 
 The gross curve in the 2 October export is still Astropay, after winsor and the CV date drop. The ratio does not replay either of those. Both sides of the ratio come from the fact, so the ratio itself is consistent. It will not equal winsorized ARPU.

@@ -15,6 +15,9 @@
 -- A miss rolls the insert back.
 -- Do not run curve.sql. Do not CREATE OR REPLACE this table.
 -- LoneStar App stops at the last measured patch.
+-- Florida Facebook and Snapchat users are excluded, as in goals calc v7.
+-- 2026-12-08 was loaded on the v6 run. After the v7 rerun of 2026-12-08,
+-- delete that date from the drill first, or this script leaves it unchanged.
 
 DECLARE target_as_of DATE DEFAULT (
   SELECT as_of_date
@@ -98,6 +101,7 @@ ELSE
       FROM `real-marketing-512110.marketing_analytics.realprize_cost_per_user`
       WHERE id > 0
         AND affid NOT IN (4313)
+        AND NOT (IFNULL(state, '') = 'FL' AND IFNULL(LOWER(channel), '') IN ('facebook ads', 'facebook web', 'facebook s2s', 'snapchat web', 'snapchat web test', 'snapchat_int'))
         AND cost_date >= DATE '2025-07-10'
 
       UNION ALL
@@ -114,6 +118,7 @@ ELSE
       FROM `real-marketing-512110.marketing_analytics.lonestar_cost_per_user`
       WHERE id > 0
         AND affid NOT IN (4866, 7127)
+        AND NOT (IFNULL(state, '') = 'FL' AND IFNULL(LOWER(channel), '') IN ('facebook ads', 'facebook web', 'facebook s2s', 'snapchat web', 'snapchat web test', 'snapchat_int'))
         AND cost_date >= DATE '2025-07-10'
     ),
 

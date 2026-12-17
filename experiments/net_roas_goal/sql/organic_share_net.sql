@@ -1,4 +1,5 @@
 -- Net organic share at each goal horizon.
+-- Florida Facebook and Snapchat users are excluded, as in goals calc v7.
 -- as_of is pinned to 2026-10-02. One SELECT. No DECLARE.
 --
 -- Same user rules and same fact table as patch_net_ratio.sql.
@@ -60,6 +61,7 @@ rp_base AS (
   WHERE cost_date <= last_cohort
     AND affid != 4313
     AND id > 0
+    AND NOT (IFNULL(state, '') = 'FL' AND IFNULL(LOWER(channel), '') IN ('facebook ads', 'facebook web', 'facebook s2s', 'snapchat web', 'snapchat web test', 'snapchat_int'))
   GROUP BY id, affid, channel_type, marketing_population
 ),
 
@@ -75,6 +77,7 @@ ls_base AS (
   WHERE cost_date <= last_cohort
     AND affid NOT IN (4866, 7127)
     AND id > 0
+    AND NOT (IFNULL(state, '') = 'FL' AND IFNULL(LOWER(channel), '') IN ('facebook ads', 'facebook web', 'facebook s2s', 'snapchat web', 'snapchat web test', 'snapchat_int'))
   GROUP BY id, affid, channel_type, marketing_population
 ),
 

@@ -1,0 +1,1051 @@
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/api_core/_python_version_support.py:234: FutureWarning: You are using a non-supported Python version (3.9.6). Google will not post any further updates to google.api_core supporting this Python version. Please upgrade to the latest Python version, or at least Python 3.11, and then update google.api_core.
+  warnings.warn(message, FutureWarning)
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/auth/__init__.py:54: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/oauth2/__init__.py:40: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/api_core/_python_version_support.py:234: FutureWarning: You are using a non-supported Python version (3.9.6). Google will not post any further updates to google.cloud.bigquery_storage_v1 supporting this Python version. Please upgrade to the latest Python version, or at least Python 3.11, and then update google.cloud.bigquery_storage_v1.
+  warnings.warn(message, FutureWarning)
+ENV: Google Colab
+Config loaded. as_of_date = 2026-10-02
+Brands to run: ['realprize', 'lonestar']
+Monitor steps = True
+Mode: PERSISTENT TRIM (excluded users carry forward)
+Main goals columns: brand, population, goal_horizon, day, raw_goal_ratio, organic_share, adjusted_goal_ratio
+Brand loader + apply_brand_globals ready.
+Math + base table helpers defined.
+Trim + summation helpers defined.
+Adaptive CV function defined (persistent trim + winsor escalation + rev-cut cap).
+Persistent trim curve builder defined.
+Organic share function defined.
+run_brand_pipeline + monitors ready.
+Set MONITOR_STEPS=True in config cell to print intermediate tables after each part.
+LS App helpers ready: pct_used wired, App winsor locked at 0%, native_early_rp_tail defined.
+RUN START v7 as_of=2026-12-08
+
+[realprize] capped winsor_esc (all pops)
+[realprize] SQL floor date: 2025-10-29  (AS_OF_DATE = 2026-12-08)
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/cloud/bigquery/table.py:2806: UserWarning: A progress bar was requested, but there was an error loading the tqdm library. Please install tqdm to use the progress bar functionality.
+  record_batch = self.to_arrow(
+[realprize] users_df:   937,607 rows
+[realprize] revenue_df: 2,116,439 rows
+population
+App          302006
+Affiliate    273637
+Organic      233191
+Web          103889
+PPC           24884
+[realprize] experiment: channel_type=app_affiliate → Affiliate; other APP stays App. LoneStar unchanged.
+population  scope    bucket  
+Affiliate   non_app  acquired    273637
+App         app      acquired    275892
+                     organic      26114
+Organic     non_app  organic     233191
+PPC         non_app  acquired     24884
+Web         non_app  acquired    103889
+
+============================================================
+BRAND: realprize
+  populations = ['Web', 'App', 'Affiliate']
+  CV threshold = 0.15  good_enough = 0.1
+  min_cohort_dates = 1
+  extrapolate_tail = False
+  organic_share_cap_horizon = 120
+============================================================
+
+────────────────────────────────────────────────────────────
+[realprize] PART 1/4 — per-population ARPU curves
+────────────────────────────────────────────────────────────
+[realprize] Building base cums + adaptive CV patches (debug lines below)...
+[realprize] base users in ARPU pops: 679,532  daily_user rows: 549,401
+
+=======================================================
+POPULATION: Web
+=======================================================
+  [Web] 1->7  cv 0.4467->0.2246  removed=5/35  excl_prior=0  pre/post=12,529/12,529  newly_excl=0  winsor=0.010  rev_cut=9.7%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.2246 > 0.15)
+  [Web] 7->14  cv 0.1551->0.0995  removed=5/35  excl_prior=0  pre/post=11,951/11,951  newly_excl=0  winsor=0.010  rev_cut=10.7%
+  [Web] 14->30  cv 0.1371->0.1056  removed=5/35  excl_prior=0  pre/post=12,926/12,926  newly_excl=0  winsor=0.010  rev_cut=13.5%
+  [Web] 30->60  cv 0.2088->0.1561  removed=5/35  excl_prior=0  pre/post=8,899/8,899  newly_excl=0  winsor=0.010  rev_cut=10.4%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1561 > 0.15)
+  [Web] 60->90  cv 0.4996->0.1247  removed=5/35  excl_prior=0  pre/post=10,582/10,582  newly_excl=0  winsor=0.010  rev_cut=21.2%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Web] 90->120  cv 0.1367->0.0968  removed=1/35  excl_prior=0  pre/post=5,899/5,899  newly_excl=0  winsor=0.010  rev_cut=14.8%
+  [Web] 120->150  cv 0.1971->0.1532  removed=5/35  excl_prior=0  pre/post=5,745/5,745  newly_excl=0  winsor=0.010  rev_cut=17.4%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1532 > 0.15)
+  [Web] 150->180  cv 0.9852->0.1441  removed=5/35  excl_prior=0  pre/post=1,567/1,567  newly_excl=0  winsor=0.010  rev_cut=5.2%
+  [Web] 180->270  cv 0.4787->0.2774  removed=5/35  excl_prior=0  pre/post=1,966/1,966  newly_excl=0  winsor=0.030 (escalated from 0.010)  rev_cut=10.0%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.2774 > 0.15)
+  [Web] 270->365  cv 0.2723->0.1386  removed=5/35  excl_prior=0  pre/post=21,143/21,143  newly_excl=0  winsor=0.010  rev_cut=30.9%  >>> CAPPED BY REVENUE LIMIT (15%)
+  Total unique users excluded across all patches: 0
+
+=======================================================
+POPULATION: App
+=======================================================
+  [App] 1->7  cv 0.2780->0.2022  removed=5/35  excl_prior=0  pre/post=36,998/36,998  newly_excl=0  winsor=0.005 (escalated from 0.000)  rev_cut=11.7%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.2022 > 0.15)
+  [App] 7->14  cv 0.1444->0.0976  removed=4/35  excl_prior=0  pre/post=31,820/31,820  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 14->30  cv 0.1860->0.1215  removed=5/35  excl_prior=0  pre/post=28,118/28,118  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 30->60  cv 0.2308->0.1521  removed=5/35  excl_prior=0  pre/post=23,134/23,134  newly_excl=0  winsor=0.000  rev_cut=0.0%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1521 > 0.15)
+  [App] 60->90  cv 0.3209->0.1147  removed=5/35  excl_prior=0  pre/post=20,825/20,825  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 90->120  cv 0.2997->0.1154  removed=5/35  excl_prior=0  pre/post=24,870/24,870  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 120->150  cv 0.1596->0.1083  removed=5/35  excl_prior=0  pre/post=27,882/27,882  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 150->180  cv 0.1292->0.0974  removed=3/35  excl_prior=0  pre/post=28,253/28,253  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 180->270  cv 1.1155->0.2553  removed=5/35  excl_prior=0  pre/post=9,888/9,888  newly_excl=0  winsor=0.005 (escalated from 0.000)  rev_cut=12.8%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.2553 > 0.15)
+  [App] 270->365  cv 0.6845->0.3500  removed=5/35  excl_prior=0  pre/post=34,729/34,729  newly_excl=0  winsor=0.000  rev_cut=0.0%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.3500 > 0.15)
+  Total unique users excluded across all patches: 0
+
+=======================================================
+POPULATION: Affiliate
+=======================================================
+  [Affiliate] 1->7  cv 0.1530->0.1134  removed=5/35  excl_prior=0  pre/post=30,739/30,739  newly_excl=0  winsor=0.010  rev_cut=46.8%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 7->14  cv 0.1014->0.0932  removed=1/35  excl_prior=0  pre/post=28,860/28,860  newly_excl=0  winsor=0.010  rev_cut=56.2%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 14->30  cv 0.1300->0.0969  removed=1/35  excl_prior=0  pre/post=27,039/27,039  newly_excl=0  winsor=0.010  rev_cut=66.8%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 30->60  cv 0.1234->0.0929  removed=2/35  excl_prior=0  pre/post=22,076/22,076  newly_excl=0  winsor=0.010  rev_cut=35.2%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 60->90  cv 0.0995->0.0995  removed=0/35  excl_prior=0  pre/post=20,628/20,628  newly_excl=0  winsor=0.010  rev_cut=26.5%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 90->120  cv 0.0837->0.0837  removed=0/35  excl_prior=0  pre/post=18,266/18,266  newly_excl=0  winsor=0.010  rev_cut=31.4%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 120->150  cv 0.0766->0.0766  removed=0/35  excl_prior=0  pre/post=19,240/19,240  newly_excl=0  winsor=0.010  rev_cut=38.7%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 150->180  cv 0.0602->0.0602  removed=0/35  excl_prior=0  pre/post=15,143/15,143  newly_excl=0  winsor=0.010  rev_cut=43.6%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 180->270  cv 0.1463->0.0960  removed=2/35  excl_prior=0  pre/post=24,583/24,583  newly_excl=0  winsor=0.010  rev_cut=45.5%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 270->365  cv 0.1297->0.0849  removed=1/35  excl_prior=0  pre/post=22,026/22,026  newly_excl=0  winsor=0.010  rev_cut=40.0%  >>> CAPPED BY REVENUE LIMIT (15%)
+  Total unique users excluded across all patches: 0
+
+────────────────────────────────────────────────────────────
+[realprize] PART 2/4 — Blended ARPU curve
+────────────────────────────────────────────────────────────
+[realprize] Building BLENDED...
+[realprize] blended users: 937,607
+
+=======================================================
+POPULATION: Blended
+=======================================================
+  [Blended] 1->7  cv 0.2185->0.1360  removed=5/35  excl_prior=0  pre/post=109,532/109,532  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 7->14  cv 0.2294->0.0970  removed=5/35  excl_prior=0  pre/post=101,259/101,259  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 14->30  cv 0.1270->0.0975  removed=3/35  excl_prior=0  pre/post=95,390/95,390  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 30->60  cv 0.1593->0.1003  removed=5/35  excl_prior=0  pre/post=74,671/74,671  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 60->90  cv 0.1423->0.0863  removed=3/35  excl_prior=0  pre/post=70,265/70,265  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 90->120  cv 0.1220->0.0967  removed=2/35  excl_prior=0  pre/post=68,529/68,529  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 120->150  cv 0.0772->0.0772  removed=0/35  excl_prior=0  pre/post=72,063/72,063  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 150->180  cv 0.0833->0.0833  removed=0/35  excl_prior=0  pre/post=63,241/63,241  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 180->270  cv 0.2863->0.1364  removed=5/35  excl_prior=0  pre/post=56,832/56,832  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 270->365  cv 0.1456->0.0990  removed=4/35  excl_prior=0  pre/post=104,807/104,807  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  Total unique users excluded across all patches: 0
+
+────────────────────────────────────────────────────────────
+[realprize] PART 3/4 — organic share
+────────────────────────────────────────────────────────────
+[realprize] Computing organic share [winsor_0pct] for horizons [7, 30, 60, 90, 120, 150, 180, 210, 240, 270, 365]...
+  [app] D  7:  [winsor_0pct] org=   109,515 acq=   913,640 share=10.7%
+  [non_app] D  7:  [winsor_0pct] org=   869,478 acq=   918,068 share=48.6%
+  [app] D  7:  [winsor_0pct] org=    76,990 acq=   707,989 share=9.8%
+  [app] D 30:  [winsor_0pct] org=   197,054 acq= 1,727,977 share=10.2%
+  [non_app] D  7:  [winsor_0pct] org=   697,031 acq=   888,355 share=44.0%
+  [non_app] D 30:  [winsor_0pct] org= 1,633,982 acq= 2,276,337 share=41.8%
+  [app] D  7:  [winsor_0pct] org=    68,112 acq=   416,679 share=14.0%
+  [app] D 30:  [winsor_0pct] org=   162,931 acq=   980,913 share=14.2%
+  [app] D 60:  [winsor_0pct] org=   283,937 acq= 1,716,287 share=14.2%
+  [non_app] D  7:  [winsor_0pct] org=   761,133 acq=   504,341 share=60.1%
+  [non_app] D 30:  [winsor_0pct] org= 1,525,104 acq=   985,515 share=60.7%
+  [non_app] D 60:  [winsor_0pct] org= 2,307,689 acq= 1,476,194 share=61.0%
+  [app] D  7:  [winsor_0pct] org=    45,248 acq=   376,352 share=10.7%
+  [app] D 30:  [winsor_0pct] org=    99,987 acq=   992,100 share=9.2%
+  [app] D 60:  [winsor_0pct] org=   158,615 acq= 1,529,839 share=9.4%
+  [app] D 90:  [winsor_0pct] org=   306,421 acq= 2,093,757 share=12.8%
+  [non_app] D  7:  [winsor_0pct] org=   551,757 acq=   554,263 share=49.9%
+  [non_app] D 30:  [winsor_0pct] org= 1,259,951 acq= 1,077,881 share=53.9%
+  [non_app] D 60:  [winsor_0pct] org= 1,958,610 acq= 1,679,086 share=53.8%
+  [non_app] D 90:  [winsor_0pct] org= 2,477,183 acq= 2,235,577 share=52.6%
+  [app] D  7:  [winsor_0pct] org=    55,359 acq=   293,382 share=15.9%
+  [app] D 30:  [winsor_0pct] org=    96,630 acq=   715,673 share=11.9%
+  [app] D 60:  [winsor_0pct] org=   131,525 acq= 1,008,899 share=11.5%
+  [app] D 90:  [winsor_0pct] org=   168,801 acq= 1,449,461 share=10.4%
+  [app] D120:  [winsor_0pct] org=   233,346 acq= 1,976,873 share=10.6%
+  [non_app] D  7:  [winsor_0pct] org=   426,250 acq=   452,806 share=48.5%
+  [non_app] D 30:  [winsor_0pct] org=   817,944 acq=   846,846 share=49.1%
+  [non_app] D 60:  [winsor_0pct] org= 1,196,895 acq= 1,301,009 share=47.9%
+  [non_app] D 90:  [winsor_0pct] org= 1,536,812 acq= 1,653,855 share=48.2%
+  [non_app] D120:  [winsor_0pct] org= 1,941,268 acq= 2,017,261 share=49.0%
+  [app] D  7:  [winsor_0pct] org=    25,370 acq=   267,626 share=8.7%
+  [app] D 30:  [winsor_0pct] org=    51,694 acq=   601,830 share=7.9%
+  [app] D 60:  [winsor_0pct] org=    77,041 acq=   911,922 share=7.8%
+  [app] D 90:  [winsor_0pct] org=   119,459 acq= 1,196,126 share=9.1%
+  [app] D120:  [winsor_0pct] org=   180,756 acq= 1,609,244 share=10.1%
+  [app] D150:  [winsor_0pct] org=   237,689 acq= 1,921,651 share=11.0%
+  [non_app] D  7:  [winsor_0pct] org=   355,057 acq=   314,312 share=53.0%
+  [non_app] D 30:  [winsor_0pct] org=   689,664 acq=   676,230 share=50.5%
+  [non_app] D 60:  [winsor_0pct] org= 1,082,266 acq= 1,094,685 share=49.7%
+  [non_app] D 90:  [winsor_0pct] org= 1,599,807 acq= 1,415,334 share=53.1%
+  [non_app] D120:  [winsor_0pct] org= 1,973,482 acq= 1,815,220 share=52.1%
+  [non_app] D150:  [winsor_0pct] org= 2,385,285 acq= 2,117,697 share=53.0%
+  [app] D  7:  [winsor_0pct] org=    81,443 acq=   250,417 share=24.5%
+  [app] D 30:  [winsor_0pct] org=   171,547 acq=   506,861 share=25.3%
+  [app] D 60:  [winsor_0pct] org=   252,282 acq=   778,926 share=24.5%
+  [app] D 90:  [winsor_0pct] org=   301,432 acq=   967,756 share=23.8%
+  [app] D120:  [winsor_0pct] org=   359,361 acq= 1,250,391 share=22.3%
+  [app] D150:  [winsor_0pct] org=   415,242 acq= 1,582,803 share=20.8%
+  [app] D180:  [winsor_0pct] org=   482,741 acq= 1,889,014 share=20.4%
+  [non_app] D  7:  [winsor_0pct] org=   310,252 acq=   244,603 share=55.9%
+  [non_app] D 30:  [winsor_0pct] org=   655,983 acq=   483,448 share=57.6%
+  [non_app] D 60:  [winsor_0pct] org=   971,126 acq=   765,208 share=55.9%
+  [non_app] D 90:  [winsor_0pct] org= 1,210,395 acq=   959,814 share=55.8%
+  [non_app] D120:  [winsor_0pct] org= 1,486,078 acq= 1,184,880 share=55.6%
+  [non_app] D150:  [winsor_0pct] org= 1,713,934 acq= 1,418,294 share=54.7%
+  [non_app] D180:  [winsor_0pct] org= 2,066,417 acq= 1,592,689 share=56.5%
+  [app] D  7:  [winsor_0pct] org=    65,402 acq=   202,324 share=24.4%
+  [app] D 30:  [winsor_0pct] org=   155,075 acq=   342,952 share=31.1%
+  [app] D 60:  [winsor_0pct] org=   247,940 acq=   519,330 share=32.3%
+  [app] D 90:  [winsor_0pct] org=   355,262 acq=   661,426 share=34.9%
+  [app] D120:  [winsor_0pct] org=   411,806 acq=   771,874 share=34.8%
+  [app] D150:  [winsor_0pct] org=   476,382 acq=   891,621 share=34.8%
+  [app] D180:  [winsor_0pct] org=   548,732 acq= 1,015,997 share=35.1%
+  [app] D210:  [winsor_0pct] org=   607,023 acq= 1,167,797 share=34.2%
+  [non_app] D  7:  [winsor_0pct] org=   351,979 acq=   214,538 share=62.1%
+  [non_app] D 30:  [winsor_0pct] org=   636,579 acq=   563,264 share=53.1%
+  [non_app] D 60:  [winsor_0pct] org=   956,837 acq=   867,176 share=52.5%
+  [non_app] D 90:  [winsor_0pct] org= 1,281,425 acq= 1,096,095 share=53.9%
+  [non_app] D120:  [winsor_0pct] org= 1,672,953 acq= 1,327,286 share=55.8%
+  [non_app] D150:  [winsor_0pct] org= 2,089,865 acq= 1,674,471 share=55.5%
+  [non_app] D180:  [winsor_0pct] org= 2,496,263 acq= 1,913,147 share=56.6%
+  [non_app] D210:  [winsor_0pct] org= 3,029,283 acq= 2,133,710 share=58.7%
+  [app] D  7:  [winsor_0pct] org=    19,037 acq=    92,474 share=17.1%
+  [app] D 30:  [winsor_0pct] org=    69,669 acq=   221,186 share=24.0%
+  [app] D 60:  [winsor_0pct] org=    92,691 acq=   393,570 share=19.1%
+  [app] D 90:  [winsor_0pct] org=   103,612 acq=   504,275 share=17.0%
+  [app] D120:  [winsor_0pct] org=   118,658 acq=   568,803 share=17.3%
+  [app] D150:  [winsor_0pct] org=   147,569 acq=   661,381 share=18.2%
+  [app] D180:  [winsor_0pct] org=   163,062 acq=   735,965 share=18.1%
+  [app] D210:  [winsor_0pct] org=   196,879 acq=   842,749 share=18.9%
+  [app] D240:  [winsor_0pct] org=   217,305 acq=   935,965 share=18.8%
+  [non_app] D  7:  [winsor_0pct] org=   399,794 acq=   315,343 share=55.9%
+  [non_app] D 30:  [winsor_0pct] org=   751,936 acq=   704,698 share=51.6%
+  [non_app] D 60:  [winsor_0pct] org= 1,062,611 acq= 1,051,752 share=50.3%
+  [non_app] D 90:  [winsor_0pct] org= 1,372,510 acq= 1,335,886 share=50.7%
+  [non_app] D120:  [winsor_0pct] org= 1,707,304 acq= 1,610,172 share=51.5%
+  [non_app] D150:  [winsor_0pct] org= 2,026,116 acq= 1,903,444 share=51.6%
+  [non_app] D180:  [winsor_0pct] org= 2,418,579 acq= 2,192,851 share=52.4%
+  [non_app] D210:  [winsor_0pct] org= 2,796,899 acq= 2,432,577 share=53.5%
+  [non_app] D240:  [winsor_0pct] org= 3,153,533 acq= 2,702,790 share=53.8%
+  [app] D  7:  [winsor_0pct] org=    23,162 acq=    72,217 share=24.3%
+  [app] D 30:  [winsor_0pct] org=    59,921 acq=   175,321 share=25.5%
+  [app] D 60:  [winsor_0pct] org=    76,538 acq=   252,687 share=23.2%
+  [app] D 90:  [winsor_0pct] org=    88,282 acq=   334,859 share=20.9%
+  [app] D120:  [winsor_0pct] org=   103,637 acq=   402,319 share=20.5%
+  [app] D150:  [winsor_0pct] org=   128,878 acq=   445,772 share=22.4%
+  [app] D180:  [winsor_0pct] org=   138,704 acq=   492,480 share=22.0%
+  [app] D210:  [winsor_0pct] org=   168,535 acq=   558,630 share=23.2%
+  [app] D240:  [winsor_0pct] org=   190,720 acq=   620,280 share=23.5%
+  [app] D270:  [winsor_0pct] org=   223,310 acq=   810,214 share=21.6%
+  [non_app] D  7:  [winsor_0pct] org=   272,024 acq=   456,165 share=37.4%
+  [non_app] D 30:  [winsor_0pct] org=   668,062 acq=   923,526 share=42.0%
+  [non_app] D 60:  [winsor_0pct] org= 1,115,970 acq= 1,296,409 share=46.3%
+  [non_app] D 90:  [winsor_0pct] org= 1,360,370 acq= 1,641,750 share=45.3%
+  [non_app] D120:  [winsor_0pct] org= 1,571,411 acq= 1,887,861 share=45.4%
+  [non_app] D150:  [winsor_0pct] org= 1,771,736 acq= 2,112,175 share=45.6%
+  [non_app] D180:  [winsor_0pct] org= 2,013,822 acq= 2,367,404 share=46.0%
+  [non_app] D210:  [winsor_0pct] org= 2,242,661 acq= 2,764,419 share=44.8%
+  [non_app] D240:  [winsor_0pct] org= 2,490,778 acq= 3,164,667 share=44.0%
+  [non_app] D270:  [winsor_0pct] org= 2,751,063 acq= 3,592,776 share=43.4%
+  [app] D  7:  [winsor_0pct] org=    27,933 acq=    36,964 share=43.0%
+  [app] D 30:  [winsor_0pct] org=    44,310 acq=   133,842 share=24.9%
+  [app] D 60:  [winsor_0pct] org=    69,984 acq=   227,587 share=23.5%
+  [app] D 90:  [winsor_0pct] org=   100,176 acq=   313,551 share=24.2%
+  [app] D120:  [winsor_0pct] org=   123,181 acq=   374,228 share=24.8%
+  [app] D150:  [winsor_0pct] org=   162,320 acq=   426,242 share=27.6%
+  [app] D180:  [winsor_0pct] org=   188,467 acq=   485,468 share=28.0%
+  [app] D210:  [winsor_0pct] org=   202,610 acq=   531,309 share=27.6%
+  [app] D240:  [winsor_0pct] org=   213,501 acq=   564,208 share=27.5%
+  [app] D270:  [winsor_0pct] org=   233,477 acq=   604,632 share=27.9%
+  [app] D365:  [winsor_0pct] org=   383,311 acq= 1,031,037 share=27.1%
+  [non_app] D  7:  [winsor_0pct] org=   271,517 acq=   331,128 share=45.1%
+  [non_app] D 30:  [winsor_0pct] org=   659,726 acq=   730,382 share=47.5%
+  [non_app] D 60:  [winsor_0pct] org=   851,666 acq= 1,127,211 share=43.0%
+  [non_app] D 90:  [winsor_0pct] org= 1,064,831 acq= 1,398,894 share=43.2%
+  [non_app] D120:  [winsor_0pct] org= 1,470,761 acq= 1,682,083 share=46.6%
+  [non_app] D150:  [winsor_0pct] org= 1,736,697 acq= 1,896,425 share=47.8%
+  [non_app] D180:  [winsor_0pct] org= 1,940,173 acq= 2,142,629 share=47.5%
+  [non_app] D210:  [winsor_0pct] org= 2,057,129 acq= 2,360,636 share=46.6%
+  [non_app] D240:  [winsor_0pct] org= 2,365,983 acq= 2,583,188 share=47.8%
+  [non_app] D270:  [winsor_0pct] org= 2,939,038 acq= 2,874,099 share=50.6%
+  [non_app] D365:  [winsor_0pct] org= 3,902,354 acq= 3,780,669 share=50.8%
+[realprize] organic rows: 132
+
+────────────────────────────────────────────────────────────
+[realprize] PART 4/4 — goal construction
+────────────────────────────────────────────────────────────
+[realprize] goals rows: 6,888
+
+[realprize] COMPLETE — goals 6,888 | curve 1,460 | organic 132 | cv 40
+
+[lonestar] capped winsor_esc Web + Affiliate + Blended (no App)
+[lonestar] SQL floor date: 2025-10-29  (AS_OF_DATE = 2026-12-08)
+[lonestar] LS App start_date: 2026-08-05  (affid=1 before this date is Affiliate, not App)
+/Users/leejerusalmy/Library/Python/3.9/lib/python/site-packages/google/cloud/bigquery/table.py:2806: UserWarning: A progress bar was requested, but there was an error loading the tqdm library. Please install tqdm to use the progress bar functionality.
+  record_batch = self.to_arrow(
+[lonestar] users_df:   1,216,860 rows
+[lonestar] revenue_df: 2,130,582 rows
+population
+Affiliate    475871
+Organic      303303
+Web          222485
+App          170531
+PPC           44670
+
+============================================================
+BRAND: lonestar
+  populations = ['Web', 'Affiliate']
+  CV threshold = 0.15  good_enough = 0.1
+  min_cohort_dates = 20
+  extrapolate_tail = True
+  organic_share_cap_horizon = None
+============================================================
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 1/4 — per-population ARPU curves
+────────────────────────────────────────────────────────────
+[lonestar] Building base cums + adaptive CV patches (debug lines below)...
+[lonestar] base users in ARPU pops: 698,356  daily_user rows: 659,122
+
+=======================================================
+POPULATION: Web
+=======================================================
+  [Web] 1->7  cv 0.2135->0.1594  removed=5/35  excl_prior=0  pre/post=24,326/24,326  newly_excl=0  winsor=0.005 (escalated from 0.000)  rev_cut=11.7%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1594 > 0.15)
+  [Web] 7->14  cv 0.1430->0.1226  removed=5/35  excl_prior=0  pre/post=20,834/20,834  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Web] 14->30  cv 0.2128->0.1480  removed=5/35  excl_prior=0  pre/post=17,776/17,776  newly_excl=0  winsor=0.005 (escalated from 0.000)  rev_cut=10.5%
+  [Web] 30->60  cv 0.2497->0.1943  removed=5/35  excl_prior=0  pre/post=21,459/21,459  newly_excl=0  winsor=0.000  rev_cut=0.0%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1943 > 0.15)
+  [Web] 60->90  cv 0.1969->0.1357  removed=5/35  excl_prior=0  pre/post=15,010/15,010  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Web] 90->120  cv 0.1858->0.0939  removed=5/35  excl_prior=0  pre/post=16,483/16,483  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Web] 120->150  cv 0.1059->0.0896  removed=1/35  excl_prior=0  pre/post=21,792/21,792  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Web] 150->180  cv 0.1796->0.0882  removed=2/35  excl_prior=0  pre/post=16,193/16,193  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Web] 180->270  cv 0.3370->0.2103  removed=5/35  excl_prior=0  pre/post=6,253/6,253  newly_excl=0  winsor=0.005 (escalated from 0.000)  rev_cut=9.3%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.2103 > 0.15)
+  [Web] 270->365  cv 0.9897->0.1765  removed=5/35  excl_prior=0  pre/post=32,393/32,393  newly_excl=0  winsor=0.000  rev_cut=0.0%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1765 > 0.15)
+  Total unique users excluded across all patches: 0
+
+=======================================================
+POPULATION: Affiliate
+=======================================================
+  [Affiliate] 1->7  cv 0.2225->0.1639  removed=5/35  excl_prior=0  pre/post=36,968/36,968  newly_excl=0  winsor=0.010  rev_cut=35.5%  >>> CAPPED BY REVENUE LIMIT (15%)  >>> FLAGGED (cv=0.1639 > 0.15)
+  [Affiliate] 7->14  cv 0.1267->0.0959  removed=1/35  excl_prior=0  pre/post=38,078/38,078  newly_excl=0  winsor=0.010  rev_cut=39.3%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 14->30  cv 0.1165->0.0965  removed=1/35  excl_prior=0  pre/post=39,153/39,153  newly_excl=0  winsor=0.010  rev_cut=39.6%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 30->60  cv 0.1381->0.1049  removed=5/35  excl_prior=0  pre/post=38,881/38,881  newly_excl=0  winsor=0.010  rev_cut=35.3%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 60->90  cv 0.1040->0.0786  removed=1/35  excl_prior=0  pre/post=36,598/36,598  newly_excl=0  winsor=0.010  rev_cut=45.2%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 90->120  cv 0.0586->0.0586  removed=0/35  excl_prior=0  pre/post=46,750/46,750  newly_excl=0  winsor=0.010  rev_cut=48.7%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 120->150  cv 0.1003->0.0923  removed=1/35  excl_prior=0  pre/post=35,191/35,191  newly_excl=0  winsor=0.010  rev_cut=45.9%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 150->180  cv 0.0650->0.0650  removed=0/35  excl_prior=0  pre/post=28,480/28,480  newly_excl=0  winsor=0.010  rev_cut=35.6%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 180->270  cv 0.0859->0.0859  removed=0/35  excl_prior=0  pre/post=48,370/48,370  newly_excl=0  winsor=0.010  rev_cut=56.0%  >>> CAPPED BY REVENUE LIMIT (15%)
+  [Affiliate] 270->365  cv 0.1071->0.0861  removed=1/35  excl_prior=0  pre/post=41,031/41,031  newly_excl=0  winsor=0.010  rev_cut=36.9%  >>> CAPPED BY REVENUE LIMIT (15%)
+  Total unique users excluded across all patches: 0
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 2/4 — Blended ARPU curve
+────────────────────────────────────────────────────────────
+[lonestar] Building BLENDED...
+[lonestar] blended users: 1,216,860
+
+=======================================================
+POPULATION: Blended
+=======================================================
+  [Blended] 1->7  cv 0.1873->0.1464  removed=5/35  excl_prior=0  pre/post=154,771/154,771  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 7->14  cv 0.0739->0.0739  removed=0/35  excl_prior=0  pre/post=144,949/144,949  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 14->30  cv 0.0907->0.0907  removed=0/35  excl_prior=0  pre/post=128,138/128,138  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 30->60  cv 0.1019->0.0985  removed=1/35  excl_prior=0  pre/post=124,619/124,619  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 60->90  cv 0.1191->0.0968  removed=4/35  excl_prior=0  pre/post=105,841/105,841  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 90->120  cv 0.1210->0.0892  removed=3/35  excl_prior=0  pre/post=90,677/90,677  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 120->150  cv 0.1031->0.0693  removed=1/35  excl_prior=0  pre/post=78,004/78,004  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 150->180  cv 0.1007->0.0941  removed=1/35  excl_prior=0  pre/post=70,218/70,218  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 180->270  cv 0.2140->0.0953  removed=5/35  excl_prior=0  pre/post=83,027/83,027  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 270->365  cv 0.1215->0.0946  removed=2/35  excl_prior=0  pre/post=120,588/120,588  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  Total unique users excluded across all patches: 0
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 3/4 — organic share
+────────────────────────────────────────────────────────────
+[lonestar] Computing organic share [winsor_0pct] for horizons [7, 30, 60, 90, 120, 150, 180, 210, 240, 270, 365]...
+  [app] D  7:  [winsor_0pct] org=   176,287 acq= 1,213,923 share=12.7%
+  [non_app] D  7:  [winsor_0pct] org= 1,209,625 acq= 1,559,364 share=43.7%
+  [app] D  7:  [winsor_0pct] org=   158,666 acq=   926,729 share=14.6%
+  [app] D 30:  [winsor_0pct] org=   312,617 acq= 2,295,854 share=12.0%
+  [non_app] D  7:  [winsor_0pct] org=   856,199 acq= 1,451,252 share=37.1%
+  [non_app] D 30:  [winsor_0pct] org= 2,154,459 acq= 3,689,324 share=36.9%
+  [app] D  7:  [winsor_0pct] org=    94,790 acq=   692,888 share=12.0%
+  [app] D 30:  [winsor_0pct] org=   209,235 acq= 1,626,149 share=11.4%
+  [app] D 60:  [winsor_0pct] org=   336,428 acq= 2,605,462 share=11.4%
+  [non_app] D  7:  [winsor_0pct] org= 1,033,251 acq= 1,257,973 share=45.1%
+  [non_app] D 30:  [winsor_0pct] org= 2,370,946 acq= 3,633,392 share=39.5%
+  [non_app] D 60:  [winsor_0pct] org= 3,840,245 acq= 5,855,239 share=39.6%
+  [app] D  7:  [winsor_0pct] org=   126,379 acq=   301,667 share=29.5%
+  [app] D 30:  [winsor_0pct] org=   227,977 acq=   683,610 share=25.0%
+  [app] D 60:  [winsor_0pct] org=   384,701 acq= 1,141,921 share=25.2%
+  [app] D 90:  [winsor_0pct] org=   539,497 acq= 1,549,747 share=25.8%
+  [non_app] D  7:  [winsor_0pct] org=   594,191 acq=   909,118 share=39.5%
+  [non_app] D 30:  [winsor_0pct] org= 1,363,928 acq= 2,308,497 share=37.1%
+  [non_app] D 60:  [winsor_0pct] org= 2,284,123 acq= 3,810,822 share=37.5%
+  [non_app] D 90:  [winsor_0pct] org= 3,224,210 acq= 5,736,114 share=36.0%
+  [app] D  7:  [winsor_0pct] org=    31,868 acq=    39,300 share=44.8%
+  [app] D 30:  [winsor_0pct] org=    79,118 acq=    89,106 share=47.0%
+  [app] D 60:  [winsor_0pct] org=   176,910 acq=   190,144 share=48.2%
+  [app] D 90:  [winsor_0pct] org=   269,818 acq=   255,962 share=51.3%
+  [app] D120:  [winsor_0pct] org=   394,644 acq=   309,489 share=56.0%
+  [non_app] D  7:  [winsor_0pct] org=   645,506 acq= 1,108,620 share=36.8%
+  [non_app] D 30:  [winsor_0pct] org= 1,412,864 acq= 2,565,427 share=35.5%
+  [non_app] D 60:  [winsor_0pct] org= 2,373,936 acq= 3,997,813 share=37.3%
+  [non_app] D 90:  [winsor_0pct] org= 3,240,850 acq= 5,855,362 share=35.6%
+  [non_app] D120:  [winsor_0pct] org= 4,187,911 acq= 7,533,628 share=35.7%
+  [non_app] D  7:  [winsor_0pct] org=   561,185 acq=   842,091 share=40.0%
+  [non_app] D 30:  [winsor_0pct] org= 1,127,107 acq= 1,953,744 share=36.6%
+  [non_app] D 60:  [winsor_0pct] org= 1,803,730 acq= 3,104,380 share=36.7%
+  [non_app] D 90:  [winsor_0pct] org= 2,571,297 acq= 4,258,364 share=37.6%
+  [non_app] D120:  [winsor_0pct] org= 3,530,596 acq= 5,377,449 share=39.6%
+  [non_app] D150:  [winsor_0pct] org= 4,428,689 acq= 6,439,823 share=40.7%
+  [non_app] D  7:  [winsor_0pct] org=   544,924 acq=   828,126 share=39.7%
+  [non_app] D 30:  [winsor_0pct] org= 1,190,020 acq= 1,810,046 share=39.7%
+  [non_app] D 60:  [winsor_0pct] org= 1,963,721 acq= 2,794,726 share=41.3%
+  [non_app] D 90:  [winsor_0pct] org= 2,551,605 acq= 3,607,381 share=41.4%
+  [non_app] D120:  [winsor_0pct] org= 3,243,499 acq= 4,409,691 share=42.4%
+  [non_app] D150:  [winsor_0pct] org= 3,936,932 acq= 5,597,126 share=41.3%
+  [non_app] D180:  [winsor_0pct] org= 4,699,154 acq= 6,878,774 share=40.6%
+  [non_app] D  7:  [winsor_0pct] org=   517,988 acq=   721,791 share=41.8%
+  [non_app] D 30:  [winsor_0pct] org=   992,822 acq= 1,707,599 share=36.8%
+  [non_app] D 60:  [winsor_0pct] org= 1,476,272 acq= 2,633,793 share=35.9%
+  [non_app] D 90:  [winsor_0pct] org= 1,944,725 acq= 3,605,570 share=35.0%
+  [non_app] D120:  [winsor_0pct] org= 2,437,074 acq= 4,333,064 share=36.0%
+  [non_app] D150:  [winsor_0pct] org= 3,014,625 acq= 5,160,625 share=36.9%
+  [non_app] D180:  [winsor_0pct] org= 3,700,588 acq= 5,941,176 share=38.4%
+  [non_app] D210:  [winsor_0pct] org= 4,447,358 acq= 6,858,307 share=39.3%
+  [non_app] D  7:  [winsor_0pct] org=   652,401 acq=   902,895 share=41.9%
+  [non_app] D 30:  [winsor_0pct] org= 1,357,050 acq= 2,096,664 share=39.3%
+  [non_app] D 60:  [winsor_0pct] org= 1,991,415 acq= 3,186,108 share=38.5%
+  [non_app] D 90:  [winsor_0pct] org= 2,464,330 acq= 4,157,332 share=37.2%
+  [non_app] D120:  [winsor_0pct] org= 2,924,664 acq= 4,884,380 share=37.5%
+  [non_app] D150:  [winsor_0pct] org= 3,468,253 acq= 5,665,111 share=38.0%
+  [non_app] D180:  [winsor_0pct] org= 4,014,351 acq= 6,680,117 share=37.5%
+  [non_app] D210:  [winsor_0pct] org= 4,686,436 acq= 7,671,076 share=37.9%
+  [non_app] D240:  [winsor_0pct] org= 5,404,984 acq= 8,728,407 share=38.2%
+  [non_app] D  7:  [winsor_0pct] org=   753,266 acq= 1,120,697 share=40.2%
+  [non_app] D 30:  [winsor_0pct] org= 1,561,434 acq= 2,700,451 share=36.6%
+  [non_app] D 60:  [winsor_0pct] org= 2,186,317 acq= 3,928,304 share=35.8%
+  [non_app] D 90:  [winsor_0pct] org= 2,539,737 acq= 5,098,772 share=33.2%
+  [non_app] D120:  [winsor_0pct] org= 2,951,564 acq= 6,267,790 share=32.0%
+  [non_app] D150:  [winsor_0pct] org= 3,383,063 acq= 7,656,743 share=30.6%
+  [non_app] D180:  [winsor_0pct] org= 3,867,480 acq= 8,855,544 share=30.4%
+  [non_app] D210:  [winsor_0pct] org= 4,273,213 acq=10,111,157 share=29.7%
+  [non_app] D240:  [winsor_0pct] org= 4,772,383 acq=11,507,637 share=29.3%
+  [non_app] D270:  [winsor_0pct] org= 5,289,531 acq=12,743,730 share=29.3%
+  [non_app] D  7:  [winsor_0pct] org=   415,544 acq= 1,082,712 share=27.7%
+  [non_app] D 30:  [winsor_0pct] org=   768,684 acq= 2,465,634 share=23.8%
+  [non_app] D 60:  [winsor_0pct] org= 1,154,951 acq= 3,730,654 share=23.6%
+  [non_app] D 90:  [winsor_0pct] org= 1,434,974 acq= 4,776,736 share=23.1%
+  [non_app] D120:  [winsor_0pct] org= 1,718,032 acq= 5,607,935 share=23.5%
+  [non_app] D150:  [winsor_0pct] org= 2,008,698 acq= 6,398,598 share=23.9%
+  [non_app] D180:  [winsor_0pct] org= 2,249,982 acq= 7,134,477 share=24.0%
+  [non_app] D210:  [winsor_0pct] org= 2,579,300 acq= 7,954,941 share=24.5%
+  [non_app] D240:  [winsor_0pct] org= 2,841,405 acq= 8,747,679 share=24.5%
+  [non_app] D270:  [winsor_0pct] org= 3,123,485 acq= 9,400,119 share=24.9%
+  [non_app] D365:  [winsor_0pct] org= 4,665,939 acq=12,334,727 share=27.4%
+[lonestar] organic rows: 81
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 4/4 — goal construction
+────────────────────────────────────────────────────────────
+[lonestar] goals rows: 5,166
+
+[lonestar] COMPLETE — goals 5,166 | curve 1,095 | organic 81 | cv 30
+
+[lonestar/App] native measured patches (winsor 0%), then RP App tail
+[lonestar/App] start_date=2026-08-05  min_cohort_dates=1 (Web/Aff stay 20)
+
+============================================================
+BRAND: lonestar
+  populations = ['App']
+  CV threshold = 0.15  good_enough = 0.1
+  min_cohort_dates = 1
+  extrapolate_tail = True
+  organic_share_cap_horizon = None
+============================================================
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 1/4 — per-population ARPU curves
+────────────────────────────────────────────────────────────
+[lonestar] Building base cums + adaptive CV patches (debug lines below)...
+[lonestar] base users in ARPU pops: 170,531  daily_user rows: 107,263
+
+=======================================================
+POPULATION: App
+=======================================================
+  [App] 1->7  cv 0.3429->0.2140  removed=5/35  excl_prior=0  pre/post=61,564/61,564  newly_excl=0  winsor=0.000  rev_cut=0.0%  >>> FLAGGED (cv=0.2140 > 0.15)
+  [App] 7->14  cv 0.1360->0.1025  removed=5/35  excl_prior=0  pre/post=54,799/54,799  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 14->30  cv 0.1561->0.1120  removed=5/35  excl_prior=0  pre/post=40,764/40,764  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 30->60  cv 0.2116->0.1430  removed=5/35  excl_prior=0  pre/post=34,291/34,291  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 60->90  cv 0.1784->0.1206  removed=5/35  excl_prior=0  pre/post=32,818/32,818  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [App] 90->120  cv 0.1017->0.0538  removed=1/6  excl_prior=0  pre/post=5,965/5,965  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  Total unique users excluded across all patches: 0
+  [App] Extrapolating D121→D365  rate=1.007791/day  (geom. mean of last 29 daily ratios)
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 2/4 — Blended ARPU curve
+────────────────────────────────────────────────────────────
+[lonestar] Building BLENDED...
+[lonestar] blended users: 1,216,860
+
+=======================================================
+POPULATION: Blended
+=======================================================
+  [Blended] 1->7  cv 0.1873->0.1464  removed=5/35  excl_prior=0  pre/post=154,771/154,771  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 7->14  cv 0.0739->0.0739  removed=0/35  excl_prior=0  pre/post=144,949/144,949  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 14->30  cv 0.0907->0.0907  removed=0/35  excl_prior=0  pre/post=128,138/128,138  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 30->60  cv 0.1019->0.0985  removed=1/35  excl_prior=0  pre/post=124,619/124,619  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 60->90  cv 0.1191->0.0968  removed=4/35  excl_prior=0  pre/post=105,841/105,841  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 90->120  cv 0.1210->0.0892  removed=3/35  excl_prior=0  pre/post=90,677/90,677  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 120->150  cv 0.1031->0.0693  removed=1/35  excl_prior=0  pre/post=78,004/78,004  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 150->180  cv 0.1007->0.0941  removed=1/35  excl_prior=0  pre/post=70,218/70,218  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 180->270  cv 0.2140->0.0953  removed=5/35  excl_prior=0  pre/post=83,027/83,027  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  [Blended] 270->365  cv 0.1215->0.0946  removed=2/35  excl_prior=0  pre/post=120,588/120,588  newly_excl=0  winsor=0.000  rev_cut=0.0%
+  Total unique users excluded across all patches: 0
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 3/4 — organic share
+────────────────────────────────────────────────────────────
+[lonestar] Computing organic share [winsor_0pct] for horizons [7, 30, 60, 90, 120, 150, 180, 210, 240, 270, 365]...
+  [app] D  7:  [winsor_0pct] org=   176,287 acq= 1,213,923 share=12.7%
+  [non_app] D  7:  [winsor_0pct] org= 1,209,625 acq= 1,559,364 share=43.7%
+  [app] D  7:  [winsor_0pct] org=   158,666 acq=   926,729 share=14.6%
+  [app] D 30:  [winsor_0pct] org=   312,617 acq= 2,295,854 share=12.0%
+  [non_app] D  7:  [winsor_0pct] org=   856,199 acq= 1,451,252 share=37.1%
+  [non_app] D 30:  [winsor_0pct] org= 2,154,459 acq= 3,689,324 share=36.9%
+  [app] D  7:  [winsor_0pct] org=    94,790 acq=   692,888 share=12.0%
+  [app] D 30:  [winsor_0pct] org=   209,235 acq= 1,626,149 share=11.4%
+  [app] D 60:  [winsor_0pct] org=   336,428 acq= 2,605,462 share=11.4%
+  [non_app] D  7:  [winsor_0pct] org= 1,033,251 acq= 1,257,973 share=45.1%
+  [non_app] D 30:  [winsor_0pct] org= 2,370,946 acq= 3,633,392 share=39.5%
+  [non_app] D 60:  [winsor_0pct] org= 3,840,245 acq= 5,855,239 share=39.6%
+  [app] D  7:  [winsor_0pct] org=   126,379 acq=   301,667 share=29.5%
+  [app] D 30:  [winsor_0pct] org=   227,977 acq=   683,610 share=25.0%
+  [app] D 60:  [winsor_0pct] org=   384,701 acq= 1,141,921 share=25.2%
+  [app] D 90:  [winsor_0pct] org=   539,497 acq= 1,549,747 share=25.8%
+  [non_app] D  7:  [winsor_0pct] org=   594,191 acq=   909,118 share=39.5%
+  [non_app] D 30:  [winsor_0pct] org= 1,363,928 acq= 2,308,497 share=37.1%
+  [non_app] D 60:  [winsor_0pct] org= 2,284,123 acq= 3,810,822 share=37.5%
+  [non_app] D 90:  [winsor_0pct] org= 3,224,210 acq= 5,736,114 share=36.0%
+  [app] D  7:  [winsor_0pct] org=    31,868 acq=    39,300 share=44.8%
+  [app] D 30:  [winsor_0pct] org=    79,118 acq=    89,106 share=47.0%
+  [app] D 60:  [winsor_0pct] org=   176,910 acq=   190,144 share=48.2%
+  [app] D 90:  [winsor_0pct] org=   269,818 acq=   255,962 share=51.3%
+  [app] D120:  [winsor_0pct] org=   394,644 acq=   309,489 share=56.0%
+  [non_app] D  7:  [winsor_0pct] org=   645,506 acq= 1,108,620 share=36.8%
+  [non_app] D 30:  [winsor_0pct] org= 1,412,864 acq= 2,565,427 share=35.5%
+  [non_app] D 60:  [winsor_0pct] org= 2,373,936 acq= 3,997,813 share=37.3%
+  [non_app] D 90:  [winsor_0pct] org= 3,240,850 acq= 5,855,362 share=35.6%
+  [non_app] D120:  [winsor_0pct] org= 4,187,911 acq= 7,533,628 share=35.7%
+  [non_app] D  7:  [winsor_0pct] org=   561,185 acq=   842,091 share=40.0%
+  [non_app] D 30:  [winsor_0pct] org= 1,127,107 acq= 1,953,744 share=36.6%
+  [non_app] D 60:  [winsor_0pct] org= 1,803,730 acq= 3,104,380 share=36.7%
+  [non_app] D 90:  [winsor_0pct] org= 2,571,297 acq= 4,258,364 share=37.6%
+  [non_app] D120:  [winsor_0pct] org= 3,530,596 acq= 5,377,449 share=39.6%
+  [non_app] D150:  [winsor_0pct] org= 4,428,689 acq= 6,439,823 share=40.7%
+  [non_app] D  7:  [winsor_0pct] org=   544,924 acq=   828,126 share=39.7%
+  [non_app] D 30:  [winsor_0pct] org= 1,190,020 acq= 1,810,046 share=39.7%
+  [non_app] D 60:  [winsor_0pct] org= 1,963,721 acq= 2,794,726 share=41.3%
+  [non_app] D 90:  [winsor_0pct] org= 2,551,605 acq= 3,607,381 share=41.4%
+  [non_app] D120:  [winsor_0pct] org= 3,243,499 acq= 4,409,691 share=42.4%
+  [non_app] D150:  [winsor_0pct] org= 3,936,932 acq= 5,597,126 share=41.3%
+  [non_app] D180:  [winsor_0pct] org= 4,699,154 acq= 6,878,774 share=40.6%
+  [non_app] D  7:  [winsor_0pct] org=   517,988 acq=   721,791 share=41.8%
+  [non_app] D 30:  [winsor_0pct] org=   992,822 acq= 1,707,599 share=36.8%
+  [non_app] D 60:  [winsor_0pct] org= 1,476,272 acq= 2,633,793 share=35.9%
+  [non_app] D 90:  [winsor_0pct] org= 1,944,725 acq= 3,605,570 share=35.0%
+  [non_app] D120:  [winsor_0pct] org= 2,437,074 acq= 4,333,064 share=36.0%
+  [non_app] D150:  [winsor_0pct] org= 3,014,625 acq= 5,160,625 share=36.9%
+  [non_app] D180:  [winsor_0pct] org= 3,700,588 acq= 5,941,176 share=38.4%
+  [non_app] D210:  [winsor_0pct] org= 4,447,358 acq= 6,858,307 share=39.3%
+  [non_app] D  7:  [winsor_0pct] org=   652,401 acq=   902,895 share=41.9%
+  [non_app] D 30:  [winsor_0pct] org= 1,357,050 acq= 2,096,664 share=39.3%
+  [non_app] D 60:  [winsor_0pct] org= 1,991,415 acq= 3,186,108 share=38.5%
+  [non_app] D 90:  [winsor_0pct] org= 2,464,330 acq= 4,157,332 share=37.2%
+  [non_app] D120:  [winsor_0pct] org= 2,924,664 acq= 4,884,380 share=37.5%
+  [non_app] D150:  [winsor_0pct] org= 3,468,253 acq= 5,665,111 share=38.0%
+  [non_app] D180:  [winsor_0pct] org= 4,014,351 acq= 6,680,117 share=37.5%
+  [non_app] D210:  [winsor_0pct] org= 4,686,436 acq= 7,671,076 share=37.9%
+  [non_app] D240:  [winsor_0pct] org= 5,404,984 acq= 8,728,407 share=38.2%
+  [non_app] D  7:  [winsor_0pct] org=   753,266 acq= 1,120,697 share=40.2%
+  [non_app] D 30:  [winsor_0pct] org= 1,561,434 acq= 2,700,451 share=36.6%
+  [non_app] D 60:  [winsor_0pct] org= 2,186,317 acq= 3,928,304 share=35.8%
+  [non_app] D 90:  [winsor_0pct] org= 2,539,737 acq= 5,098,772 share=33.2%
+  [non_app] D120:  [winsor_0pct] org= 2,951,564 acq= 6,267,790 share=32.0%
+  [non_app] D150:  [winsor_0pct] org= 3,383,063 acq= 7,656,743 share=30.6%
+  [non_app] D180:  [winsor_0pct] org= 3,867,480 acq= 8,855,544 share=30.4%
+  [non_app] D210:  [winsor_0pct] org= 4,273,213 acq=10,111,157 share=29.7%
+  [non_app] D240:  [winsor_0pct] org= 4,772,383 acq=11,507,637 share=29.3%
+  [non_app] D270:  [winsor_0pct] org= 5,289,531 acq=12,743,730 share=29.3%
+  [non_app] D  7:  [winsor_0pct] org=   415,544 acq= 1,082,712 share=27.7%
+  [non_app] D 30:  [winsor_0pct] org=   768,684 acq= 2,465,634 share=23.8%
+  [non_app] D 60:  [winsor_0pct] org= 1,154,951 acq= 3,730,654 share=23.6%
+  [non_app] D 90:  [winsor_0pct] org= 1,434,974 acq= 4,776,736 share=23.1%
+  [non_app] D120:  [winsor_0pct] org= 1,718,032 acq= 5,607,935 share=23.5%
+  [non_app] D150:  [winsor_0pct] org= 2,008,698 acq= 6,398,598 share=23.9%
+  [non_app] D180:  [winsor_0pct] org= 2,249,982 acq= 7,134,477 share=24.0%
+  [non_app] D210:  [winsor_0pct] org= 2,579,300 acq= 7,954,941 share=24.5%
+  [non_app] D240:  [winsor_0pct] org= 2,841,405 acq= 8,747,679 share=24.5%
+  [non_app] D270:  [winsor_0pct] org= 3,123,485 acq= 9,400,119 share=24.9%
+  [non_app] D365:  [winsor_0pct] org= 4,665,939 acq=12,334,727 share=27.4%
+[lonestar] organic rows: 81
+
+────────────────────────────────────────────────────────────
+[lonestar] PART 4/4 — goal construction
+────────────────────────────────────────────────────────────
+[lonestar] goals rows: 3,444
+
+[lonestar] COMPLETE — goals 3,444 | curve 730 | organic 81 | cv 16
+native_early_rp_tail: splice after day 120  ARPU(120)=$123.1759  ARPU(365)=$337.09
+
+============================================================
+BRAND: lonestar
+  populations = ['Web', 'Affiliate']
+  CV threshold = 0.15  good_enough = 0.1
+  min_cohort_dates = 20
+  extrapolate_tail = True
+  organic_share_cap_horizon = None
+============================================================
+[lonestar/App] splice_day=120  goals=1,722  organic haircut on (scope=app, cap horizon 60)
+
+============================================================
+UNIFIED RUN COMPLETE — v2 winsor_esc + LS App native_early_rp_tail
+  as_of_date     = 2026-12-08
+  brands         = ['realprize', 'lonestar']
+  LS App splice  = day 120
+  LS App start   = 2026-08-05
+  LS App min_cohort_dates = 1 (temporary)
+  cv rows        = 76
+  curve rows     = 2,920
+  organic rows   = 213
+  goals (main)   = 13,776
+  goals (detail) = 13,776
+============================================================
+
+Row counts by brand × population:
+    brand population  n_rows
+ lonestar  Affiliate    1722
+ lonestar        App    1722
+ lonestar    Blended    1722
+ lonestar        Web    1722
+realprize  Affiliate    1722
+realprize        App    1722
+realprize    Blended    1722
+realprize        Web    1722
+MAIN GOALS (head):
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        Web             7    1        0.455339       0.486409             0.233858
+realprize        Web             7    2        0.600014       0.486409             0.308162
+realprize        Web             7    3        0.713343       0.486409             0.366367
+realprize        Web             7    4        0.811186       0.486409             0.416618
+realprize        Web             7    5        0.865709       0.486409             0.444620
+realprize        Web             7    6        0.921134       0.486409             0.473086
+realprize        Web             7    7        1.000000       0.486409             0.513591
+realprize        Web            30    1        0.230110       0.417864             0.133955
+realprize        Web            30    2        0.303223       0.417864             0.176517
+realprize        Web            30    3        0.360495       0.417864             0.209857
+realprize        Web            30    4        0.409941       0.417864             0.238641
+realprize        Web            30    5        0.437494       0.417864             0.254681
+realprize        Web            30    6        0.465504       0.417864             0.270986
+realprize        Web            30    7        0.505360       0.417864             0.294188
+realprize        Web            30    8        0.534073       0.417864             0.310903
+realprize        Web            30    9        0.566582       0.417864             0.329828
+realprize        Web            30   10        0.588303       0.417864             0.342472
+realprize        Web            30   11        0.606176       0.417864             0.352877
+realprize        Web            30   12        0.629739       0.417864             0.366593
+realprize        Web            30   13        0.651523       0.417864             0.379275
+
+── realprize │ Web │ horizon D7 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        Web             7    1        0.455339       0.486409             0.233858
+realprize        Web             7    7        1.000000       0.486409             0.513591
+
+── realprize │ Web │ horizon D30 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        Web            30    1         0.23011       0.417864             0.133955
+realprize        Web            30    7         0.50536       0.417864             0.294188
+realprize        Web            30   14         0.66824       0.417864             0.389006
+realprize        Web            30   30         1.00000       0.417864             0.582136
+
+── realprize │ Web │ horizon D120 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        Web           120    1        0.121938       0.490401             0.062140
+realprize        Web           120    7        0.267797       0.490401             0.136469
+realprize        Web           120   14        0.354109       0.490401             0.180453
+realprize        Web           120   30        0.529913       0.490401             0.270043
+realprize        Web           120   60        0.730495       0.490401             0.372259
+realprize        Web           120   90        0.883512       0.490401             0.450236
+realprize        Web           120  120        1.000000       0.490401             0.509599
+
+── realprize │ Web │ horizon D365 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        Web           365    1        0.052606       0.490401             0.026808
+realprize        Web           365    7        0.115530       0.490401             0.058874
+realprize        Web           365   14        0.152767       0.490401             0.077850
+realprize        Web           365   30        0.228610       0.490401             0.116500
+realprize        Web           365   60        0.315144       0.490401             0.160597
+realprize        Web           365   90        0.381157       0.490401             0.194237
+realprize        Web           365  120        0.431411       0.490401             0.219847
+realprize        Web           365  150        0.503771       0.490401             0.256721
+realprize        Web           365  180        0.570530       0.490401             0.290741
+realprize        Web           365  210        0.600939       0.490401             0.306238
+realprize        Web           365  240        0.684062       0.490401             0.348597
+realprize        Web           365  270        0.807837       0.490401             0.411673
+realprize        Web           365  365        1.000000       0.490401             0.509599
+
+── realprize │ App │ horizon D7 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        App             7    1        0.394387       0.107037             0.352173
+realprize        App             7    7        1.000000       0.107037             0.892963
+
+── realprize │ App │ horizon D30 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        App            30    1        0.167964       0.102364             0.150770
+realprize        App            30    7        0.425886       0.102364             0.382291
+realprize        App            30   14        0.629712       0.102364             0.565252
+realprize        App            30   30        1.000000       0.102364             0.897636
+
+── realprize │ App │ horizon D120 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        App           120    1        0.063497       0.105576             0.056793
+realprize        App           120    7        0.161002       0.105576             0.144004
+realprize        App           120   14        0.238056       0.105576             0.212923
+realprize        App           120   30        0.378039       0.105576             0.338127
+realprize        App           120   60        0.604155       0.105576             0.540371
+realprize        App           120   90        0.795938       0.105576             0.711906
+realprize        App           120  120        1.000000       0.105576             0.894424
+
+── realprize │ App │ horizon D365 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize        App           365    1        0.023202       0.105576             0.020753
+realprize        App           365    7        0.058832       0.105576             0.052620
+realprize        App           365   14        0.086988       0.105576             0.077804
+realprize        App           365   30        0.138139       0.105576             0.123555
+realprize        App           365   60        0.220764       0.105576             0.197457
+realprize        App           365   90        0.290844       0.105576             0.260138
+realprize        App           365  120        0.365410       0.105576             0.326831
+realprize        App           365  150        0.447063       0.105576             0.399864
+realprize        App           365  180        0.515619       0.105576             0.461182
+realprize        App           365  210        0.592518       0.105576             0.529962
+realprize        App           365  240        0.642432       0.105576             0.574607
+realprize        App           365  270        0.706993       0.105576             0.632351
+realprize        App           365  365        1.000000       0.105576             0.894424
+
+── realprize │ Affiliate │ horizon D7 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize  Affiliate             7    1        0.623859       0.486409             0.320408
+realprize  Affiliate             7    7        1.000000       0.486409             0.513591
+
+── realprize │ Affiliate │ horizon D30 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize  Affiliate            30    1        0.407125       0.417864             0.237002
+realprize  Affiliate            30    7        0.652591       0.417864             0.379897
+realprize  Affiliate            30   14        0.799344       0.417864             0.465327
+realprize  Affiliate            30   30        1.000000       0.417864             0.582136
+
+── realprize │ Affiliate │ horizon D120 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize  Affiliate           120    1        0.242362       0.490401             0.123507
+realprize  Affiliate           120    7        0.388488       0.490401             0.197973
+realprize  Affiliate           120   14        0.475850       0.490401             0.242493
+realprize  Affiliate           120   30        0.595301       0.490401             0.303365
+realprize  Affiliate           120   60        0.749261       0.490401             0.381822
+realprize  Affiliate           120   90        0.875267       0.490401             0.446035
+realprize  Affiliate           120  120        1.000000       0.490401             0.509599
+
+── realprize │ Affiliate │ horizon D365 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize  Affiliate           365    1        0.136406       0.490401             0.069512
+realprize  Affiliate           365    7        0.218648       0.490401             0.111423
+realprize  Affiliate           365   14        0.267817       0.490401             0.136479
+realprize  Affiliate           365   30        0.335047       0.490401             0.170739
+realprize  Affiliate           365   60        0.421698       0.490401             0.214897
+realprize  Affiliate           365   90        0.492616       0.490401             0.251037
+realprize  Affiliate           365  120        0.562818       0.490401             0.286812
+realprize  Affiliate           365  150        0.634075       0.490401             0.323124
+realprize  Affiliate           365  180        0.702291       0.490401             0.357887
+realprize  Affiliate           365  210        0.756194       0.490401             0.385355
+realprize  Affiliate           365  240        0.800977       0.490401             0.408177
+realprize  Affiliate           365  270        0.854787       0.490401             0.435598
+realprize  Affiliate           365  365        1.000000       0.490401             0.509599
+
+── realprize │ Blended │ horizon D7 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize    Blended             7    1        0.407527            0.0             0.407527
+realprize    Blended             7    7        1.000000            0.0             1.000000
+
+── realprize │ Blended │ horizon D30 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize    Blended            30    1        0.177801            0.0             0.177801
+realprize    Blended            30    7        0.436293            0.0             0.436293
+realprize    Blended            30   14        0.629791            0.0             0.629791
+realprize    Blended            30   30        1.000000            0.0             1.000000
+
+── realprize │ Blended │ horizon D120 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize    Blended           120    1        0.071685            0.0             0.071685
+realprize    Blended           120    7        0.175904            0.0             0.175904
+realprize    Blended           120   14        0.253917            0.0             0.253917
+realprize    Blended           120   30        0.403178            0.0             0.403178
+realprize    Blended           120   60        0.621280            0.0             0.621280
+realprize    Blended           120   90        0.795999            0.0             0.795999
+realprize    Blended           120  120        1.000000            0.0             1.000000
+
+── realprize │ Blended │ horizon D365 ──
+    brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+realprize    Blended           365    1        0.028707            0.0             0.028707
+realprize    Blended           365    7        0.070443            0.0             0.070443
+realprize    Blended           365   14        0.101685            0.0             0.101685
+realprize    Blended           365   30        0.161458            0.0             0.161458
+realprize    Blended           365   60        0.248800            0.0             0.248800
+realprize    Blended           365   90        0.318768            0.0             0.318768
+realprize    Blended           365  120        0.400463            0.0             0.400463
+realprize    Blended           365  150        0.478250            0.0             0.478250
+realprize    Blended           365  180        0.562204            0.0             0.562204
+realprize    Blended           365  210        0.625518            0.0             0.625518
+realprize    Blended           365  240        0.684285            0.0             0.684285
+realprize    Blended           365  270        0.756379            0.0             0.756379
+realprize    Blended           365  365        1.000000            0.0             1.000000
+
+── lonestar │ Web │ horizon D7 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        Web             7    1        0.444896       0.436847             0.250544
+lonestar        Web             7    7        1.000000       0.436847             0.563153
+
+── lonestar │ Web │ horizon D30 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        Web            30    1        0.196496       0.368675             0.124052
+lonestar        Web            30    7        0.441666       0.368675             0.278835
+lonestar        Web            30   14        0.676270       0.368675             0.426946
+lonestar        Web            30   30        1.000000       0.368675             0.631325
+
+── lonestar │ Web │ horizon D120 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        Web           120    1        0.067548       0.357283             0.043414
+lonestar        Web           120    7        0.151828       0.357283             0.097582
+lonestar        Web           120   14        0.232475       0.357283             0.149416
+lonestar        Web           120   30        0.343761       0.357283             0.220941
+lonestar        Web           120   60        0.545030       0.357283             0.350300
+lonestar        Web           120   90        0.765963       0.357283             0.492297
+lonestar        Web           120  120        1.000000       0.357283             0.642717
+
+── lonestar │ Web │ horizon D365 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        Web           365    1        0.026779       0.274456             0.019430
+lonestar        Web           365    7        0.060193       0.274456             0.043672
+lonestar        Web           365   14        0.092166       0.274456             0.066870
+lonestar        Web           365   30        0.136285       0.274456             0.098881
+lonestar        Web           365   60        0.216079       0.274456             0.156775
+lonestar        Web           365   90        0.303669       0.274456             0.220325
+lonestar        Web           365  120        0.396454       0.274456             0.287645
+lonestar        Web           365  150        0.475049       0.274456             0.344669
+lonestar        Web           365  180        0.568957       0.274456             0.412803
+lonestar        Web           365  210        0.594723       0.274456             0.431498
+lonestar        Web           365  240        0.630516       0.274456             0.457467
+lonestar        Web           365  270        0.661922       0.274456             0.480254
+lonestar        Web           365  365        1.000000       0.274456             0.725544
+
+── lonestar │ Affiliate │ horizon D7 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar  Affiliate             7    1        0.510837       0.436847             0.287679
+lonestar  Affiliate             7    7        1.000000       0.436847             0.563153
+
+── lonestar │ Affiliate │ horizon D30 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar  Affiliate            30    1        0.292665       0.368675             0.184767
+lonestar  Affiliate            30    7        0.572912       0.368675             0.361694
+lonestar  Affiliate            30   14        0.734213       0.368675             0.463527
+lonestar  Affiliate            30   30        1.000000       0.368675             0.631325
+
+── lonestar │ Affiliate │ horizon D120 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar  Affiliate           120    1        0.159267       0.357283             0.102364
+lonestar  Affiliate           120    7        0.311777       0.357283             0.200384
+lonestar  Affiliate           120   14        0.399556       0.357283             0.256802
+lonestar  Affiliate           120   30        0.544197       0.357283             0.349764
+lonestar  Affiliate           120   60        0.733638       0.357283             0.471522
+lonestar  Affiliate           120   90        0.885452       0.357283             0.569094
+lonestar  Affiliate           120  120        1.000000       0.357283             0.642717
+
+── lonestar │ Affiliate │ horizon D365 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar  Affiliate           365    1        0.091038       0.274456             0.066052
+lonestar  Affiliate           365    7        0.178214       0.274456             0.129302
+lonestar  Affiliate           365   14        0.228389       0.274456             0.165706
+lonestar  Affiliate           365   30        0.311066       0.274456             0.225692
+lonestar  Affiliate           365   60        0.419353       0.274456             0.304259
+lonestar  Affiliate           365   90        0.506130       0.274456             0.367219
+lonestar  Affiliate           365  120        0.571607       0.274456             0.414726
+lonestar  Affiliate           365  150        0.648235       0.274456             0.470323
+lonestar  Affiliate           365  180        0.696648       0.274456             0.505449
+lonestar  Affiliate           365  210        0.750856       0.274456             0.544779
+lonestar  Affiliate           365  240        0.799515       0.274456             0.580083
+lonestar  Affiliate           365  270        0.851093       0.274456             0.617505
+lonestar  Affiliate           365  365        1.000000       0.274456             0.725544
+
+── lonestar │ App │ horizon D7 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        App             7    1        0.367049       0.126806             0.320505
+lonestar        App             7    7        1.000000       0.126806             0.873194
+
+── lonestar │ App │ horizon D30 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        App            30    1        0.152983       0.119847             0.134649
+lonestar        App            30    7        0.416793       0.119847             0.366842
+lonestar        App            30   14        0.604647       0.119847             0.532182
+lonestar        App            30   30        1.000000       0.119847             0.880153
+
+── lonestar │ App │ horizon D120 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        App           120    1        0.061078       0.114358             0.054093
+lonestar        App           120    7        0.166402       0.114358             0.147373
+lonestar        App           120   14        0.241402       0.114358             0.213796
+lonestar        App           120   30        0.399244       0.114358             0.353588
+lonestar        App           120   60        0.602888       0.114358             0.533943
+lonestar        App           120   90        0.788792       0.114358             0.698588
+lonestar        App           120  120        1.000000       0.114358             0.885642
+
+── lonestar │ App │ horizon D365 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar        App           365    1        0.022318       0.114358             0.019766
+lonestar        App           365    7        0.060805       0.114358             0.053851
+lonestar        App           365   14        0.088211       0.114358             0.078123
+lonestar        App           365   30        0.145888       0.114358             0.129204
+lonestar        App           365   60        0.220301       0.114358             0.195108
+lonestar        App           365   90        0.288233       0.114358             0.255271
+lonestar        App           365  120        0.365410       0.114358             0.323622
+lonestar        App           365  150        0.447063       0.114358             0.395938
+lonestar        App           365  180        0.515619       0.114358             0.456654
+lonestar        App           365  210        0.592518       0.114358             0.524759
+lonestar        App           365  240        0.642432       0.114358             0.568965
+lonestar        App           365  270        0.706993       0.114358             0.626142
+lonestar        App           365  365        1.000000       0.114358             0.885642
+
+── lonestar │ Blended │ horizon D7 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar    Blended             7    1        0.386707            0.0             0.386707
+lonestar    Blended             7    7        1.000000            0.0             1.000000
+
+── lonestar │ Blended │ horizon D30 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar    Blended            30    1        0.154844            0.0             0.154844
+lonestar    Blended            30    7        0.400417            0.0             0.400417
+lonestar    Blended            30   14        0.604887            0.0             0.604887
+lonestar    Blended            30   30        1.000000            0.0             1.000000
+
+── lonestar │ Blended │ horizon D120 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar    Blended           120    1        0.053621            0.0             0.053621
+lonestar    Blended           120    7        0.138661            0.0             0.138661
+lonestar    Blended           120   14        0.209467            0.0             0.209467
+lonestar    Blended           120   30        0.346291            0.0             0.346291
+lonestar    Blended           120   60        0.556499            0.0             0.556499
+lonestar    Blended           120   90        0.792594            0.0             0.792594
+lonestar    Blended           120  120        1.000000            0.0             1.000000
+
+── lonestar │ Blended │ horizon D365 ──
+   brand population  goal_horizon  day  raw_goal_ratio  organic_share  adjusted_goal_ratio
+lonestar    Blended           365    1        0.020085            0.0             0.020085
+lonestar    Blended           365    7        0.051939            0.0             0.051939
+lonestar    Blended           365   14        0.078462            0.0             0.078462
+lonestar    Blended           365   30        0.129713            0.0             0.129713
+lonestar    Blended           365   60        0.208451            0.0             0.208451
+lonestar    Blended           365   90        0.296887            0.0             0.296887
+lonestar    Blended           365  120        0.374577            0.0             0.374577
+lonestar    Blended           365  150        0.449382            0.0             0.449382
+lonestar    Blended           365  180        0.541507            0.0             0.541507
+lonestar    Blended           365  210        0.606022            0.0             0.606022
+lonestar    Blended           365  240        0.679597            0.0             0.679597
+lonestar    Blended           365  270        0.749590            0.0             0.749590
+lonestar    Blended           365  365        1.000000            0.0             1.000000
+
+>>> FLAGGED PATCHES:
+    brand population    patch  cv_after
+realprize        Web     1->7  0.224648
+realprize        Web   30->60  0.156106
+realprize        Web 120->150  0.153235
+realprize        Web 180->270  0.277393
+realprize        App     1->7  0.202242
+realprize        App   30->60  0.152058
+realprize        App 180->270  0.255305
+realprize        App 270->365  0.350047
+ lonestar        Web     1->7  0.159417
+ lonestar        Web   30->60  0.194319
+ lonestar        Web 180->270  0.210308
+ lonestar        Web 270->365  0.176494
+ lonestar  Affiliate     1->7  0.163861
+ lonestar        App     1->7  0.213999
+
+>>> WINSOR ESCALATION REPORT:
+    brand population    patch  floor_pct  pct_used  escalated  capped_by_revenue_limit  revenue_cut_fraction  cv_before  cv_after  flagged
+realprize        Web     1->7       0.01     0.010      False                     True              0.096679   0.446658  0.224648     True
+realprize        Web    7->14       0.01     0.010      False                    False              0.107202   0.155094  0.099538    False
+realprize        Web   14->30       0.01     0.010      False                    False              0.135433   0.137131  0.105567    False
+realprize        Web   30->60       0.01     0.010      False                     True              0.103665   0.208801  0.156106     True
+realprize        Web   60->90       0.01     0.010      False                     True              0.211664   0.499646  0.124654    False
+realprize        Web  90->120       0.01     0.010      False                    False              0.147894   0.136740  0.096815    False
+realprize        Web 120->150       0.01     0.010      False                     True              0.173653   0.197075  0.153235     True
+realprize        Web 150->180       0.01     0.010      False                    False              0.052076   0.985170  0.144079    False
+realprize        Web 180->270       0.01     0.030       True                     True              0.100229   0.478747  0.277393     True
+realprize        Web 270->365       0.01     0.010      False                     True              0.308750   0.272331  0.138599    False
+realprize        App     1->7       0.00     0.005       True                     True              0.116965   0.277995  0.202242     True
+realprize        App    7->14       0.00     0.000      False                    False              0.000000   0.144352  0.097628    False
+realprize        App   14->30       0.00     0.000      False                    False              0.000000   0.185972  0.121454    False
+realprize        App   30->60       0.00     0.000      False                     True              0.000000   0.230816  0.152058     True
+realprize        App   60->90       0.00     0.000      False                    False              0.000000   0.320887  0.114676    False
+realprize        App  90->120       0.00     0.000      False                    False              0.000000   0.299680  0.115368    False
+realprize        App 120->150       0.00     0.000      False                    False              0.000000   0.159619  0.108347    False
+realprize        App 150->180       0.00     0.000      False                    False              0.000000   0.129207  0.097353    False
+realprize        App 180->270       0.00     0.005       True                     True              0.127992   1.115480  0.255305     True
+realprize        App 270->365       0.00     0.000      False                     True              0.000000   0.684516  0.350047     True
+realprize  Affiliate     1->7       0.01     0.010      False                     True              0.468281   0.152961  0.113420    False
+realprize  Affiliate    7->14       0.01     0.010      False                     True              0.561870   0.101400  0.093241    False
+realprize  Affiliate   14->30       0.01     0.010      False                     True              0.667740   0.129954  0.096857    False
+realprize  Affiliate   30->60       0.01     0.010      False                     True              0.352215   0.123391  0.092862    False
+realprize  Affiliate   60->90       0.01     0.010      False                     True              0.265137   0.099503  0.099503    False
+realprize  Affiliate  90->120       0.01     0.010      False                     True              0.313622   0.083711  0.083711    False
+realprize  Affiliate 120->150       0.01     0.010      False                     True              0.387113   0.076576  0.076576    False
+realprize  Affiliate 150->180       0.01     0.010      False                     True              0.436028   0.060185  0.060185    False
+realprize  Affiliate 180->270       0.01     0.010      False                     True              0.454608   0.146303  0.095967    False
+realprize  Affiliate 270->365       0.01     0.010      False                     True              0.399898   0.129670  0.084864    False
+realprize    Blended     1->7       0.00     0.000      False                    False              0.000000   0.218545  0.135972    False
+realprize    Blended    7->14       0.00     0.000      False                    False              0.000000   0.229426  0.097011    False
+realprize    Blended   14->30       0.00     0.000      False                    False              0.000000   0.127032  0.097451    False
+realprize    Blended   30->60       0.00     0.000      False                    False              0.000000   0.159287  0.100338    False
+realprize    Blended   60->90       0.00     0.000      False                    False              0.000000   0.142338  0.086348    False
+realprize    Blended  90->120       0.00     0.000      False                    False              0.000000   0.122048  0.096679    False
+realprize    Blended 120->150       0.00     0.000      False                    False              0.000000   0.077210  0.077210    False
+realprize    Blended 150->180       0.00     0.000      False                    False              0.000000   0.083303  0.083303    False
+realprize    Blended 180->270       0.00     0.000      False                    False              0.000000   0.286286  0.136420    False
+realprize    Blended 270->365       0.00     0.000      False                    False              0.000000   0.145591  0.098983    False
+ lonestar        Web     1->7       0.00     0.005       True                     True              0.117483   0.213459  0.159417     True
+ lonestar        Web    7->14       0.00     0.000      False                    False              0.000000   0.143028  0.122582    False
+ lonestar        Web   14->30       0.00     0.005       True                    False              0.105472   0.212841  0.148003    False
+ lonestar        Web   30->60       0.00     0.000      False                     True              0.000000   0.249653  0.194319     True
+ lonestar        Web   60->90       0.00     0.000      False                    False              0.000000   0.196902  0.135717    False
+ lonestar        Web  90->120       0.00     0.000      False                    False              0.000000   0.185777  0.093851    False
+ lonestar        Web 120->150       0.00     0.000      False                    False              0.000000   0.105941  0.089636    False
+ lonestar        Web 150->180       0.00     0.000      False                    False              0.000000   0.179647  0.088160    False
+ lonestar        Web 180->270       0.00     0.005       True                     True              0.093361   0.337036  0.210308     True
+ lonestar        Web 270->365       0.00     0.000      False                     True              0.000000   0.989694  0.176494     True
+ lonestar  Affiliate     1->7       0.01     0.010      False                     True              0.355302   0.222525  0.163861     True
+ lonestar  Affiliate    7->14       0.01     0.010      False                     True              0.393290   0.126719  0.095864    False
+ lonestar  Affiliate   14->30       0.01     0.010      False                     True              0.396004   0.116507  0.096488    False
+ lonestar  Affiliate   30->60       0.01     0.010      False                     True              0.353409   0.138131  0.104877    False
+ lonestar  Affiliate   60->90       0.01     0.010      False                     True              0.451841   0.104005  0.078650    False
+ lonestar  Affiliate  90->120       0.01     0.010      False                     True              0.486673   0.058580  0.058580    False
+ lonestar  Affiliate 120->150       0.01     0.010      False                     True              0.458926   0.100312  0.092264    False
+ lonestar  Affiliate 150->180       0.01     0.010      False                     True              0.356178   0.064972  0.064972    False
+ lonestar  Affiliate 180->270       0.01     0.010      False                     True              0.559599   0.085868  0.085868    False
+ lonestar  Affiliate 270->365       0.01     0.010      False                     True              0.368959   0.107078  0.086053    False
+ lonestar    Blended     1->7       0.00     0.000      False                    False              0.000000   0.187263  0.146410    False
+ lonestar    Blended    7->14       0.00     0.000      False                    False              0.000000   0.073900  0.073900    False
+ lonestar    Blended   14->30       0.00     0.000      False                    False              0.000000   0.090720  0.090720    False
+ lonestar    Blended   30->60       0.00     0.000      False                    False              0.000000   0.101908  0.098482    False
+ lonestar    Blended   60->90       0.00     0.000      False                    False              0.000000   0.119072  0.096813    False
+ lonestar    Blended  90->120       0.00     0.000      False                    False              0.000000   0.121015  0.089180    False
+ lonestar    Blended 120->150       0.00     0.000      False                    False              0.000000   0.103054  0.069294    False
+ lonestar    Blended 150->180       0.00     0.000      False                    False              0.000000   0.100717  0.094134    False
+ lonestar    Blended 180->270       0.00     0.000      False                    False              0.000000   0.213975  0.095314    False
+ lonestar    Blended 270->365       0.00     0.000      False                    False              0.000000   0.121484  0.094647    False
+ lonestar        App     1->7       0.00     0.000      False                    False              0.000000   0.342916  0.213999     True
+ lonestar        App    7->14       0.00     0.000      False                    False              0.000000   0.135993  0.102461    False
+ lonestar        App   14->30       0.00     0.000      False                    False              0.000000   0.156082  0.111991    False
+ lonestar        App   30->60       0.00     0.000      False                    False              0.000000   0.211588  0.143049    False
+ lonestar        App   60->90       0.00     0.000      False                    False              0.000000   0.178379  0.120592    False
+ lonestar        App  90->120       0.00     0.000      False                    False              0.000000   0.101675  0.053796    False
+RUN DONE v7

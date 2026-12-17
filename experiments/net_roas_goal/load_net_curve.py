@@ -22,7 +22,8 @@ PROJECT_ROOT = HERE.parents[2]
 RUNS_ROOT = HERE.parents[1]
 CREDS = PROJECT_ROOT / "oceanic-citadel-454608-d2-e116e15558ce.json"
 PROJECT = "real-marketing-512110"
-DATASET = "marketing_analytics"
+# Rows live in the sandbox table. The marketing_analytics name is a view over it.
+DATASET = "analysts_sandbox"
 TABLE = "goals_net_draft_curve"
 LOCATION = "europe-west3"
 CURVES = ("natural", "static", "combined")

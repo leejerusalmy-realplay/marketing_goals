@@ -28,8 +28,8 @@ Goal of this file: a new agent can pick up **without** re-deriving the pipeline 
 Continue marketing goals in lee_project/marketing_goals/.
 Read playbook/HANDOFF.md first (agent handoff).
 Pipeline is RP + LS: playbook/PIPELINE_FLOW.md + CONFIG_AND_KNOBS.md.
-Lee’s current Combined freeze is v6 (v5 deposits + LoneStar App organic haircut)
-(notebooks/versions/v6_2026-12_ls_app_organic/), not generic Combined.
+Lee’s current Combined freeze is v7 (v6 + LoneStar App organic pinned at horizon 60 + Florida Facebook/Snapchat out)
+(notebooks/versions/v7_2026-12_ls_app_cap60_fl_social/), not generic Combined. Production still runs v6 until BI merges v7.
 Deposits (live): real-marketing-512110.marketing_analytics.stg_realprize_casino_deposits_marketing
 and stg_lonestar_casino_deposits_marketing (USD, no /100).
 Users: real-marketing-512110.marketing_analytics.realprize_cost_per_user
@@ -79,7 +79,7 @@ Topic-specific agent work goes under `playbook/handoffs/` — not a second main 
 | **Dated locks** | `playbook/DECISIONS.md` |
 | **Excel SQL** | `playbook/sql_steps/` |
 | **Brand YAML** | `config/realprize.yaml`, `config/lonestar.yaml` |
-| **Run notebooks** | **Current freeze:** `notebooks/versions/v6_2026-12_ls_app_organic/` (working copy in `experiments/rp_app_affiliate_to_aff/`). The production calc to replace is `dags/marketing_goals_combined_calc.py`, copied in that v6 folder. Generic `notebooks/Marketing_Goals_Combined_RP_LS*.ipynb` = no-App baseline |
+| **Run notebooks** | **Current freeze:** `notebooks/versions/v7_2026-12_ls_app_cap60_fl_social/` (working copy in `experiments/rp_app_affiliate_to_aff/`). The production calc to replace is `dags/marketing_goals_combined_calc.py`, copied in that v7 folder. Generic `notebooks/Marketing_Goals_Combined_RP_LS*.ipynb` = no-App baseline |
 | **Frozen predecessors** | `reference/Marketing_Goals_Combined_*.ipynb` |
 
 Shared flow chart:  
@@ -120,7 +120,8 @@ Shared flow chart:
 
 ## Rebuild: unified Colab (RP + LS)
 
-- **Current freeze (Lee, 2026-12-03):** `notebooks/versions/v6_2026-12_ls_app_organic/`
+- **Current freeze (Lee, 2026-12-15):** `notebooks/versions/v7_2026-12_ls_app_cap60_fl_social/`
+- **Previous freeze (2026-12-03, production from the 10 Dec run):** `notebooks/versions/v6_2026-12_ls_app_organic/`
 - **Previous freeze (2026-10-07):** `notebooks/versions/v5_2026-10_stg_deposits_marketing/`
 - **Previous freeze (2026-08-24):** `notebooks/versions/v4_2026-08_rp_app_affiliate_to_aff/`
 - **Working Colab:** `experiments/rp_app_affiliate_to_aff/Marketing_Goals_Combined_RP_LS_Colab_rp_app_affiliate_to_aff.ipynb`
@@ -134,6 +135,18 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 ---
 
 ## Status / next steps (update when session ends)
+
+**As of 2026-12-15 — v7 built, not in production**
+
+- `notebooks/versions/v7_2026-12_ls_app_cap60_fl_social/` (from v6 by `experiments/v7_ls_app_cap60_fl_social_check/make_v7.py`): LoneStar App organic share pinned at horizon 60 (`LS_APP_ORGANIC_SHARE_CAP_HORIZON`), and Florida Facebook + Snapchat rows dropped for both brands (`EXCLUDED_STATE_CHANNELS`). The working Colab has the same edits.
+- CI pin `3d1ec1225aaaa4342b37076946a082370d3b9b6d68050f1750c09a8575731d98` (computed with the dbt repo's `ci/check_marketing_goals_calc.py`; the same code gives v6 `815aba…`).
+- Lee's plan: BI reruns as_of 2026-12-08 with v7 and uses v7 from the next run. Earlier runs stay as they are.
+- After BI's v7 rerun of 2026-12-08, four outputs follow (Lee approved 2026-12-15):
+  1. `marketing_goals_combined_arpu_curve`: updates by itself (new `loaded_at`; `_latest` views).
+  2. ARPU drill `mart_marketing_goal_arpu_drill`: `experiments/goals_arpu_curve_drill/bi_load_new_as_of.sql` now has the Florida filter. 2026-12-08 is loaded from the v6 run, so BI deletes that date first, then runs the script (its day 1/7 two-cent check needs the Florida filter to pass).
+  3. ARPU Net: `experiments/net_roas_goal/` SQL has the Florida filter; `build_net_goals.ipynb` pins LoneStar App net organic at horizon 60 (`LS_APP_ORGANIC_CAP`; was 0) and bills queries to `real-marketing-512110` through `pandas_gbq` (was the citadel key). Export the new gross detail to a new run folder, point `GROSS_RUN` at it, run, then `load_net_curve.py <run> --replace-run` (needs Lee's yes). Net LS App share at h60 on 2026-12-08: 9.0% (h90 25%, h120 69% unpinned).
+  4. Goals comparison 2026-11-08 vs 2026-12-08: rerun with the goals-run-summary skill after the rerun lands; separate the v7 method change from the data change.
+- Data check 2026-12-15 (FL, data through 14 Dec): Snapchat stopped (LS 4 Dec, RP ~5 Dec); LS Facebook app stopped 13 Dec; LS Facebook web and RP Facebook still spent on 14 Dec. Lee confirmed all of them stop; exclude both brands.
 
 **As of 2026-12-13 — v6 is in production**
 
@@ -161,7 +174,7 @@ Still open vs generic Combined: parity vs `reference/` spot-checks; Excel-lock 0
 
 **Sensible next (priority order)**
 
-1. v6 is in production (see 2026-12-13 above). Optional: send BI the fully qualified source names (pin `815aba…`). Not needed for the numbers; the DAG already reads the same four tables.
+1. Lee sends v7 to BI (see 2026-12-15 above): replace `dags/marketing_goals_combined_calc.py`, set `PINNED_SHA256` to `3d1ec122…`, rerun as_of 2026-12-08.
 2. A horizon with no App cohort window keeps an empty adjusted goal. Horizon 150 and longer do that on as_of 2026-12-08.
 3. Python twin `build_winsor_esc_plus_ls_app.py` still lags the Colab floor — do not run it for this freeze.
 4. July `first_day` winsor_esc improvement and CV OOS stay parked. Do not copy into generic `notebooks/` until Lee asks.
